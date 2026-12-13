@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   JAGS & HARIS HAUTE PARFUMERIE — LUMINA EDITORIAL DESIGN SYSTEM
+   Porcelain Cream (#FCFAF8) -> Sunlit Studio (#FAF8F2 -> #EFEBE0)
+   -> Warm Linen Archive (#F0EBE1) -> Charcoal Salon Footer (#1A1918)
+   Typography: Cormorant Garamond (light display serif) + Plus Jakarta Sans (tracked micro-UI)
+   ============================================================================ */
+
+:root {
+  --bg-page: #fcfaf8;
+  --bg-hero: #faf8f2;
+  --bg-archive: #f0ebe1;
+  --bg-header: rgba(252, 250, 248, 0.36);
+  --bg-surface: #fcfaf8;
+  --bg-elevated: #e8e4d8;
+  --bg-stage: #f0ebe1;
+  --bg-footer: #1a1918;
+
+  --ink-primary: #1a1918;
+  --ink-dark: #2c2a26;
+  --ink-secondary: #5a554c;
+  --ink-muted: #767066;
+
+  --footer-ink: #f8f6f0;
+  --footer-muted: rgba(248, 246, 240, 0.62);
+  --footer-subtle: rgba(248, 246, 240, 0.42);
+  --footer-border: rgba(248, 246, 240, 0.12);
+
+  --border-hairline: rgba(26, 25, 24, 0.10);
+  --border-bronze: rgba(139, 115, 85, 0.22);
+  --border-top-highlight: rgba(255, 255, 255, 0.78);
+  --border-strong: rgba(44, 42, 38, 0.32);
+
+  --accent: #1a1918;
+  --accent-hover: #2c2a26;
+  --accent-ink: #fcfaf8;
+
+  /* Lumina Signature Antique Bronze & Champagne Gold */
+  --gold-accent: #8b7355;
+  --gold-hairline: rgba(139, 115, 85, 0.32);
+  --gold-text: #8b7355;
+  --gold-hover: #c4a358;
+  --gold-tint: rgba(139, 115, 85, 0.08);
+
+  --photo-mat: #e8e4d8;
+  --photo-inset: inset 0 0 0 1px rgba(26, 25, 24, 0.06);
+
+  --shadow-subtle: 0 24px 56px -22px rgba(26, 25, 24, 0.10);
+  --shadow-card: 0 25px 50px -12px rgba(26, 25, 24, 0.16);
+  --shadow-drawer: -20px 0 56px -14px rgba(26, 25, 24, 0.16);
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-frame: 0px;
+  --radius-control: 0px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-hover: 180ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+::selection {
+  background-color: #e6a845;
+  color: #ffffff;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 115, 85, 0.36) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 6px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background-color: rgba(139, 115, 85, 0.34);
+  border-radius: 9999px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-serif,
+.font-display {
+  font-family: var(--font-display);
+  font-feature-settings: "lnum" 1, "kern" 1;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--gold-accent);
+  outline-offset: 2px;
+}
+
+.btn-tactile {
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease-spring),
+    color var(--dur-hover) var(--ease-spring),
+    border-color var(--dur-hover) var(--ease-spring),
+    opacity var(--dur-hover) ease-out,
+    transform 120ms var(--ease-spring);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-control);
+  white-space: nowrap;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--gold-accent);
+  border-color: var(--gold-accent);
+  color: #fcfaf8;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  white-space: nowrap;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--ink-primary);
+  color: var(--bg-page);
+  border-color: var(--ink-primary);
+}
+
+.tab-underline {
+  position: relative;
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease-spring),
+    opacity var(--dur-hover) ease-out;
+}
+
+.tab-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 1px;
+  background-color: var(--gold-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms var(--ease-out-expo);
+}
+
+.tab-underline[aria-selected="true"]::after,
+.tab-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+@layer components {
+  .img-frame {
+    position: relative;
+    background-color: var(--photo-mat);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .img-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: var(--photo-inset);
+  }
+}
+
+/* Exact Lumina Radial Studio Light Field for the 400vh Sticky 3D Stage */
+.lumina-stage-bg {
+  background: radial-gradient(circle at 50% 0%, #ffffff 0%, #faf8f2 42%, #efebe0 100%);
+}
+
+/* Exact Lumina Subtle Paper / Film Grain Overlay */
+.lumina-grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.042;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn-tactile:active:not(:disabled) {
+    transform: none;
+  }
+}
