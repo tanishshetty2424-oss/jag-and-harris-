@@ -42,13 +42,14 @@ interface GlobalBottleCanvasProps {
   orbitRef: React.MutableRefObject<BottleOrbitRef>;
   interactiveMode: 'stage' | 'modal' | 'hidden';
   resetSignal: number;
+  onReady?: () => void;
 }
 
 /**
  * Single Persistent WebGL Canvas (<GlobalBottleCanvas>)
  * Powers BOTH:
- *   1. The Lumina 400vh Sticky 3D Stage (floating JAGS & HARIS bottle + orbiting 3D editorial
- *      photography gallery + floating sunlit gold motes + magnetic cap levitation)
+ *   1. The 100vh Sunlit Stone 3D Hero (floating Jag & Harry's bottle + orbiting 3D editorial
+ *      photography gallery + sunlit studio motes + magnetic cap entrance)
  *   2. The 360-degree Interactive Bottle Inspector Modal (studio pedestal inspection)
  */
 export function GlobalBottleCanvas({
@@ -58,9 +59,12 @@ export function GlobalBottleCanvas({
   orbitRef,
   interactiveMode,
   resetSignal,
+  onReady,
 }: GlobalBottleCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const perfumeRef = useRef<PerfumeProduct>(activePerfume);
   const revealedRef = useRef<boolean>(revealed);
@@ -110,13 +114,13 @@ export function GlobalBottleCanvas({
 
     const knurlNormal = textureLoader.load('/textures/swiss_knurl_normal.png');
     knurlNormal.wrapS = THREE.RepeatWrapping;
-    knurlNormal.wrapT = THREE.ClampToEdgeWrapping;
-    knurlNormal.repeat.set(2.0, 1.0);
+    knurlNormal.wrapT = THREE.RepeatWrapping;
+    knurlNormal.repeat.set(3.8, 1.85);
 
     const knurlRoughness = textureLoader.load('/textures/swiss_knurl_roughness.png');
     knurlRoughness.wrapS = THREE.RepeatWrapping;
-    knurlRoughness.wrapT = THREE.ClampToEdgeWrapping;
-    knurlRoughness.repeat.set(2.0, 1.0);
+    knurlRoughness.wrapT = THREE.RepeatWrapping;
+    knurlRoughness.repeat.set(3.8, 1.85);
 
     const frostNormal = textureLoader.load('/textures/satin_frost_normal.png');
     frostNormal.wrapS = THREE.RepeatWrapping;
@@ -154,16 +158,16 @@ export function GlobalBottleCanvas({
     camera.position.set(0, 5.15, 29.0);
     camera.lookAt(0, 5.05, 0);
 
-    const keyLight = new THREE.DirectionalLight(0xfff9ee, 2.2);
-    keyLight.position.set(-5.5, 11.0, 9.5);
+    const keyLight = new THREE.DirectionalLight(0xfff1d8, 2.95);
+    keyLight.position.set(8.6, 12.0, 9.4);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xf2f6ff, 1.3);
-    fillLight.position.set(7.5, 6.5, 8.0);
+    const fillLight = new THREE.DirectionalLight(0xe8d7c2, 0.82);
+    fillLight.position.set(-7.2, 5.2, 8.2);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffdfaa, 1.9);
-    rimLight.position.set(0.0, 5.5, -10.0);
+    const rimLight = new THREE.DirectionalLight(0xffe0b5, 2.35);
+    rimLight.position.set(2.4, 6.4, -9.8);
     scene.add(rimLight);
 
     const backdrop = createHeroBackdropShader();
@@ -282,9 +286,12 @@ export function GlobalBottleCanvas({
     let currCapLift = prefersReducedMotion ? 0 : 0.72;
     let currOpacity = choreographyRef.current.opacity;
     let currScrollProgress = 0;
+    let currHoverGlow = 0;
 
     let lastTime = performance.now();
     let rafId = 0;
+    let renderedFrames = 0;
+    let didSignalReady = false;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
@@ -340,14 +347,14 @@ export function GlobalBottleCanvas({
 
       if (currOpacity < 0.015) return;
 
-      // Always sunlit Lumina porcelain lighting (never turns dark black!)
-      assembly.opticalUniforms.uIsDarkTheme.value = 0.0;
-      assembly.outerRimUniforms.uIsDarkTheme.value = 0.0;
+      // Warm sunlit stone stage calibration: rich grounded shadow + burgundy caustic glow on rock
+      assembly.opticalUniforms.uIsDarkTheme.value = isModal ? 0.0 : 0.36;
+      assembly.outerRimUniforms.uIsDarkTheme.value = isModal ? 0.0 : 0.36;
       assembly.plinthUniforms.uIsDarkTheme.value = 0.0;
-      // Weightless floating bottle on the 400vh Lumina stage; marble pedestal in 3D Modal
+      // On Hero stage, bottle rests directly on the photographic rugged chiseled travertine rock
       assembly.plinthGroup.visible = isModal;
-      assembly.shadowMat.opacity = isModal ? 0.36 : 0.28;
-      assembly.causticMat.opacity = isModal ? 0.34 : 0.26;
+      assembly.shadowMat.opacity = isModal ? 0.38 : 0.90;
+      assembly.causticMat.opacity = isModal ? 0.34 : 0.78;
 
       const timeSec = prefersReducedMotion ? 0 : now * 0.001;
       pointerLightRef.current.currX +=
@@ -358,9 +365,26 @@ export function GlobalBottleCanvas({
       const px = pointerLightRef.current.currX;
       const py = pointerLightRef.current.currY;
 
+      // Gentle hover tilt & warm rim/refraction glow when pointer hovers over centered Hero bottle
+      const rawHover =
+        !isModal &&
+        !isMobile &&
+        currScrollProgress < 0.22 &&
+        Math.abs(pointerLightRef.current.targetX) < 0.21 &&
+        pointerLightRef.current.targetY > -0.62 &&
+        pointerLightRef.current.targetY < 0.48
+          ? 1
+          : 0;
+      currHoverGlow += (rawHover - currHoverGlow) * (prefersReducedMotion ? 1.0 : 0.075);
+      assembly.opticalUniforms.uHoverGlow.value = currHoverGlow;
+      assembly.outerRimUniforms.uHoverGlow.value = currHoverGlow;
+      rimLight.intensity = 2.1 + currHoverGlow * 1.1;
+
+      // Keep Hero Act I subtle air motes clean; zero 3D floating particles during scroll Beats 2-4
+      const scrollMoteFade = Math.max(0, 1 - currScrollProgress * 8.0);
       backdrop.moteUniforms.uTime.value = timeSec;
-      backdrop.moteUniforms.uIsDark.value = 0.0;
-      backdrop.moteUniforms.uOpacity.value = isModal ? 0.75 : currOpacity;
+      backdrop.moteUniforms.uIsDark.value = isModal ? 0.0 : 0.85;
+      backdrop.moteUniforms.uOpacity.value = isModal ? 0.75 : currOpacity * scrollMoteFade;
       backdrop.moteUniforms.uPointer.value.set(px, py);
       backdrop.moteUniforms.uStageOffsetX.value = currPosX;
 
@@ -372,26 +396,36 @@ export function GlobalBottleCanvas({
         !isModal && !isMobile
       );
 
-      keyLight.position.set(-5.5 + px * 3.5, 11.0 + py * 2.0, 9.5);
+      // Diagonal golden sunlight key from upper-right matching the hero stone wall shafts
+      keyLight.position.set(6.8 + px * 3.2, 11.5 + py * 1.8, 9.2);
       assembly.opticalUniforms.uKeyDir.value
-        .set(-0.55 + px * 0.28, 0.58 + py * 0.18, 0.62)
+        .set(0.56 + px * 0.24, 0.62 + py * 0.16, 0.56)
         .normalize();
       assembly.plinthUniforms.uKeyDir.value.copy(assembly.opticalUniforms.uKeyDir.value);
 
       const idleSwayY =
         !orbitRef.current.isDragging && !prefersReducedMotion
-          ? Math.sin(timeSec * 0.48) * 0.14
+          ? Math.sin(timeSec * 0.44) * 0.08
           : 0;
+      // Subtle pointer-reactive bottle tilt (intensifies gently when hovering directly over the bottle)
+      const hoverTiltY = !isModal && !prefersReducedMotion ? px * (0.10 + currHoverGlow * 0.15) : 0;
+      const hoverTiltX = !isModal && !prefersReducedMotion ? py * -(0.048 + currHoverGlow * 0.065) : 0;
+      const hoverTiltZ = !isModal && !prefersReducedMotion ? px * -(0.025 * currHoverGlow) : 0;
+      const hoverScale = !isModal && !prefersReducedMotion ? 1 + currHoverGlow * 0.012 : 1;
       const floatBobY =
-        !isModal && !prefersReducedMotion ? Math.sin(timeSec * 0.9) * 0.09 : 0;
+        !isModal && !prefersReducedMotion && currScrollProgress > 0.12
+          ? Math.sin(timeSec * 0.9) * 0.08 * Math.min(currScrollProgress * 3, 1)
+          : 0;
 
       orbitRef.current.currRotY +=
         (orbitRef.current.targetRotY - orbitRef.current.currRotY) * lerpFactor;
       orbitRef.current.currRotX +=
         (orbitRef.current.targetRotX - orbitRef.current.currRotX) * lerpFactor;
 
-      const totalRotY = orbitRef.current.currRotY + idleSwayY + (isModal ? 0 : choreo.scrollRotY);
-      const totalRotX = orbitRef.current.currRotX + (isModal ? 0 : choreo.scrollRotX);
+      const totalRotY =
+        orbitRef.current.currRotY + idleSwayY + hoverTiltY + (isModal ? 0 : choreo.scrollRotY);
+      const totalRotX =
+        orbitRef.current.currRotX + hoverTiltX + (isModal ? 0 : choreo.scrollRotX);
 
       const capBob =
         !prefersReducedMotion && currCapLift > 0.05
@@ -401,7 +435,8 @@ export function GlobalBottleCanvas({
       assembly.capLiftGroup.rotation.y = currCapLift * 0.55;
 
       assembly.stageGroup.position.set(currPosX, currPosY + floatBobY, 0);
-      assembly.bottleGroup.rotation.set(totalRotX, totalRotY, 0);
+      assembly.bottleGroup.rotation.set(totalRotX, totalRotY, hoverTiltZ);
+      assembly.bottleGroup.scale.setScalar(hoverScale);
 
       camera.position.set(0, currLookY + 0.1, currCamDist);
       camera.lookAt(0, currLookY, 0);
@@ -444,6 +479,14 @@ export function GlobalBottleCanvas({
         (targetColors.knurlRoughness - assembly.knurlMat.roughness) * colorLerp;
 
       renderer.render(scene, camera);
+
+      if (!didSignalReady) {
+        renderedFrames += 1;
+        if (renderedFrames >= 2) {
+          didSignalReady = true;
+          onReadyRef.current?.();
+        }
+      }
     };
 
     rafId = requestAnimationFrame(animate);

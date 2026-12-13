@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
 import {
   formatInr,
-  SAME_DAY_DELIVERY_NOTE,
   type PerfumeProduct,
   type ScentFamily,
   type SizeOption,
@@ -26,106 +26,166 @@ const FILTER_FAMILIES: Array<{ value: 'All' | ScentFamily; label: string }> = [
 ];
 
 /**
- * Refined Lumina Boutique / Exclusive Archive (#F0EBE1 Warm Linen).
- *   - Clean editorial header paired with a dedicated SINGLE-LINE full-width architectural
- *     scent-family bar with spring-sliding active state (never wraps onto 2 lines!)
- *   - Balanced 3-column x 2-row museum photography gallery for all 6 JAGS & HARIS perfumes.
+ * Computes signed circular slot offset for 6 perfumes relative to centerIndex:
+ *   -1 = Left Flank, 0 = Center Spotlight, +1 = Right Flank,
+ *   -2 / +2 = Offstage Staging Wings, +/-3 = Back Wrap Slot (always hidden at opacity 0).
+ */
+function getSignedSlot(index: number, centerIndex: number, count: number, lastDir: -1 | 1): number {
+  const raw = ((index - centerIndex) % count + count) % count;
+  if (raw === 0) return 0;
+  if (raw === 1) return 1;
+  if (raw === 2) return 2;
+  if (raw === count - 1) return -1;
+  if (raw === count - 2) return -2;
+  // Exact opposite side (raw === 3 for 6 items): park invisibly on incoming offstage side
+  return lastDir > 0 ? 3 : -3;
+}
+
+/**
+ * Editorial Boutique Buying Stage:
+ *   - Sunlit warm travertine-linen backdrop (#ECE4D8) feathering smoothly into Raw Composition (#FAF4EE).
+ *   - Single-line scent family selector (ALL EDITIONS + 01..06).
+ *   - Continuous 1-at-a-time physical GPU carousel: all 6 cards stay mounted by perfume.id and glide
+ *     smoothly across Left / Center / Right slots with zero remount flashing and steady non-jumping arrows.
  */
 export function ExclusiveArchiveSection({
   perfumes,
-  onAddToBag,
   onBuyNow,
-  onInspect3D,
 }: ExclusiveArchiveSectionProps) {
   const reduce = useReducedMotion();
+  // Default center spotlight on Edition 02 (QAYRA) flanked by Edition 01 (AYZOR) & Edition 03 (RÊVE BLANC)
+  const [centerIndex, setCenterIndex] = useState<number>(1);
+  const [slideDir, setSlideDir] = useState<-1 | 1>(1);
   const [selectedFamily, setSelectedFamily] = useState<'All' | ScentFamily>('All');
-  const [selectedSizes, setSelectedSizes] = useState<Record<string, number>>(() =>
-    Object.fromEntries(perfumes.map((p) => [p.id, p.sizes[0].ml]))
-  );
+  const prevSlotsRef = useRef<Record<string, number>>({});
 
-  const getActiveSize = (perfume: PerfumeProduct): SizeOption => {
-    const ml = selectedSizes[perfume.id] ?? perfume.sizes[0].ml;
-    return perfume.sizes.find((s) => s.ml === ml) ?? perfume.sizes[0];
+  const count = perfumes.length;
+  const wrapIndex = useCallback((idx: number) => ((idx % count) + count) % count, [count]);
+
+  const handleSelectFamily = (family: 'All' | ScentFamily) => {
+    setSelectedFamily(family);
+    if (family === 'All') {
+      setSlideDir(1);
+      setCenterIndex(1);
+      return;
+    }
+    const foundIdx = perfumes.findIndex((p) => p.family === family);
+    if (foundIdx >= 0) {
+      setSlideDir(foundIdx >= centerIndex ? 1 : -1);
+      setCenterIndex(foundIdx);
+    }
   };
 
-  const visiblePerfumes =
-    selectedFamily === 'All'
-      ? perfumes
-      : perfumes.filter((p) => p.family === selectedFamily);
+  // Continuous 1-at-a-time step (never skips 3 at once)
+  const handleStep = useCallback(
+    (delta: -1 | 1) => {
+      setSlideDir(delta);
+      setCenterIndex((prev) => {
+        const next = wrapIndex(prev + delta);
+        setSelectedFamily((currFam) => (currFam === 'All' ? 'All' : perfumes[next].family));
+        return next;
+      });
+    },
+    [perfumes, wrapIndex]
+  );
+
+  const handleSelectIndex = (idx: number) => {
+    const next = wrapIndex(idx);
+    if (next === centerIndex) return;
+    const diff = (next - centerIndex + count) % count;
+    setSlideDir(diff > count / 2 ? -1 : 1);
+    setCenterIndex(next);
+    if (selectedFamily !== 'All') {
+      setSelectedFamily(perfumes[next].family);
+    }
+  };
+
+  // Record previous slots after commit so invisible back-wrap teleports happen cleanly with duration 0
+  const currentSlots: Record<string, number> = {};
+  perfumes.forEach((p, idx) => {
+    currentSlots[p.id] = getSignedSlot(idx, centerIndex, count, slideDir);
+  });
+
+  useEffect(() => {
+    prevSlotsRef.current = currentSlots;
+  });
+
+  const activeMobilePerfume = perfumes[centerIndex] ?? perfumes[0];
+  const activeMobileEditionNo = String(centerIndex + 1).padStart(2, '0');
+  const activeMobileSize = activeMobilePerfume.sizes[0];
 
   return (
     <section
       id="collection"
-      className="relative z-[25] py-24 md:py-32 overflow-hidden border-t"
+      aria-label="Boutique Collections"
+      className="relative z-[25] pt-24 pb-20 md:pt-28 md:pb-24 overflow-hidden"
       style={{
-        backgroundColor: 'var(--bg-archive)',
-        borderColor: 'var(--border-bronze)',
+        backgroundColor: '#ECE4D8',
+        boxShadow: '0 -24px 64px -12px rgba(20, 13, 9, 0.24)',
       }}
     >
-      {/* Signature Lumina Giant Faint Serif Watermark */}
+      {/* Dappled Sunlit Afternoon Shadows + Seamless Top/Bottom Color Continuity Feathering */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute top-[120px] left-1/2 -translate-x-1/2 whitespace-nowrap font-serif font-light tracking-tight leading-none"
-        style={{
-          fontSize: 'clamp(8rem, 22vw, 23rem)',
-          color: 'rgba(26, 25, 24, 0.036)',
-        }}
+        className="pointer-events-none select-none absolute inset-0 overflow-hidden"
       >
-        BOUTIQUE
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 60% at 52% 46%, rgba(252, 248, 242, 0.72) 0%, rgba(232, 222, 209, 0.45) 56%, rgba(214, 200, 184, 0.48) 100%)',
+          }}
+        />
+        {/* Soft warm top shadow feather below Twilight Hero Stage */}
+        <div
+          className="absolute inset-x-0 top-0 h-20"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(36, 26, 20, 0.14) 0%, rgba(236, 228, 216, 0) 100%)',
+          }}
+        />
+        {/* Soft warm-sand bottom feather blending seamlessly into Raw Composition (#FAF4EE) */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-28"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(246, 239, 231, 0) 0%, rgba(246, 239, 231, 0.85) 100%)',
+          }}
+        />
+        <svg
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 w-full h-full opacity-[0.15]"
+        >
+          <defs>
+            <filter id="boutique-leaf-blur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="22" />
+            </filter>
+          </defs>
+          <g filter="url(#boutique-leaf-blur)" fill="#3A2B20">
+            <path d="M-60,-40 C160,60 320,160 540,20 C420,190 220,280 -40,260 Z" />
+            <path d="M180,-80 C340,90 520,130 680,-20 C560,180 390,310 140,290 Z" />
+            <path d="M-80,140 C110,240 240,340 160,520 C40,410 -40,320 -90,220 Z" />
+            <path d="M1500,120 C1310,270 1190,460 1280,680 C1380,520 1480,380 1540,240 Z" />
+            <path d="M1480,620 C1280,710 1090,780 940,940 C1180,910 1380,840 1520,760 Z" />
+            <path d="M-40,760 C160,690 340,760 480,930 C240,920 60,890 -60,840 Z" />
+          </g>
+        </svg>
       </div>
 
-      <div className="relative z-10 max-w-[1380px] mx-auto px-5 sm:px-8 md:px-12">
-        {/* Top Editorial Header Row */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <p
-              className="font-sans text-[12px] font-bold tracking-[0.5em] uppercase"
-              style={{ color: 'var(--gold-text)' }}
-            >
-              Exclusive Archive
-            </p>
-            <h2
-              className="mt-3 font-serif font-light tracking-tight leading-[0.96]"
-              style={{
-                fontSize: 'clamp(3.2rem, 6.2vw, 5.4rem)',
-                color: 'var(--ink-primary)',
-              }}
-            >
-              Curated{' '}
-              <span className="italic" style={{ color: 'var(--gold-text)' }}>
-                Excellence.
-              </span>
-            </h2>
-          </div>
-
-          <div className="flex flex-col md:items-end text-left md:text-right">
-            <p
-              className="font-sans text-[11px] font-bold tracking-[0.28em] uppercase"
-              style={{ color: 'var(--ink-secondary)' }}
-            >
-              Six Signature Extraits
-            </p>
-            <p
-              className="mt-1.5 font-serif italic text-[21px]"
-              style={{ color: 'var(--gold-text)' }}
-            >
-              {SAME_DAY_DELIVERY_NOTE}
-            </p>
-          </div>
-        </div>
-
-        {/* Dedicated Single-Line Full-Width Architectural Scent-Family Strip (Zero Wrapping!) */}
+      <div className="curtain-inner-collection relative z-10 w-full max-w-[1340px] mx-auto px-5 sm:px-8 md:px-12 will-change-transform">
+        {/* Single-Line Architectural Scent-Family Filter Bar */}
         <div
-          className="mt-10 mb-14 border-y overflow-x-auto"
+          className="border-b pb-3 overflow-x-auto"
           style={{
-            borderColor: 'rgba(44, 42, 38, 0.16)',
+            borderColor: 'rgba(36, 26, 20, 0.12)',
             scrollbarWidth: 'none',
           }}
         >
           <div
             role="tablist"
-            aria-label="Filter fragrances by family"
-            className="flex flex-nowrap items-center justify-between gap-2 min-w-max py-2"
+            aria-label="Filter fragrances by scent family"
+            className="flex flex-nowrap items-center justify-between gap-2 min-w-max"
           >
             {FILTER_FAMILIES.map((family, idx) => {
               const active = selectedFamily === family.value;
@@ -135,10 +195,10 @@ export function ExclusiveArchiveSection({
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setSelectedFamily(family.value)}
-                  className="btn-tactile relative min-h-[44px] px-4 lg:px-5 inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-[11px] font-bold tracking-[0.2em] uppercase"
+                  onClick={() => handleSelectFamily(family.value)}
+                  className="relative min-h-[44px] px-4 lg:px-5 inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-[10.5px] font-normal tracking-[0.22em] uppercase transition-colors duration-200 cursor-pointer"
                   style={{
-                    color: active ? '#FCFAF8' : 'var(--ink-secondary)',
+                    color: active ? '#FAF6F0' : '#3C322A',
                   }}
                 >
                   {active && (
@@ -150,176 +210,381 @@ export function ExclusiveArchiveSection({
                           : { type: 'spring', stiffness: 420, damping: 36 }
                       }
                       className="absolute inset-0 z-0"
-                      style={{ backgroundColor: 'var(--ink-primary)' }}
+                      style={{ backgroundColor: '#241A14' }}
                     />
                   )}
-                  <span
-                    className="relative z-10 font-serif italic text-[14px] font-normal"
-                    style={{
-                      color: active ? '#E6D4BA' : 'var(--gold-text)',
-                    }}
-                  >
-                    {idx === 0 ? 'All' : `0${idx}`}
-                  </span>
-                  <span className="relative z-10">
-                    {idx === 0 ? 'Editions' : family.label}
-                  </span>
+                  {idx > 0 && (
+                    <span
+                      className="relative z-10 font-serif text-[12.5px] font-light tabular-nums"
+                      style={{
+                        color: active ? 'rgba(245, 239, 231, 0.74)' : '#8C7254',
+                      }}
+                    >
+                      0{idx}
+                    </span>
+                  )}
+                  <span className="relative z-10">{family.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Clean, Symmetrical 3 x 2 Parisian Gallery Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16">
-          {visiblePerfumes.map((perfume) => {
-            const editionNumber = String(
-              perfumes.findIndex((p) => p.id === perfume.id) + 1
-            ).padStart(2, '0');
-            const activeSize = getActiveSize(perfume);
+        {/* Continuous 1-at-a-Time Physical Carousel Showcase with Rock-Steady Flanking Arrows */}
+        <div
+          className="relative mt-8 md:mt-10 lg:px-14"
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') handleStep(-1);
+            if (e.key === 'ArrowRight') handleStep(1);
+          }}
+        >
+          {/* Left Steady Scroll Arrow (Zero transform jump / zero moving animation!) */}
+          <div className="hidden lg:flex items-center absolute inset-y-0 left-0 z-30 pointer-events-none">
+            <button
+              type="button"
+              onClick={() => handleStep(-1)}
+              aria-label="Previous fragrance"
+              className="pointer-events-auto cursor-pointer inline-flex items-center justify-center w-12 h-12 min-w-[48px] min-h-[48px] rounded-full backdrop-blur-md transition-colors duration-200 hover:bg-[#241A14] hover:text-[#FAF6F0] hover:border-[#241A14]"
+              style={{
+                backgroundColor: 'rgba(250, 246, 240, 0.90)',
+                border: '1px solid rgba(36, 26, 20, 0.24)',
+                color: '#241A14',
+                boxShadow: '0 12px 26px -12px rgba(24, 16, 10, 0.22)',
+              }}
+            >
+              <ArrowLeft size={17} weight="light" aria-hidden="true" />
+            </button>
+          </div>
 
-            return (
-              <motion.article
-                key={perfume.id}
-                initial={reduce ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="group flex flex-col justify-between"
-              >
-                <div>
-                  {/* Uniform Full-Bleed Architectural Portrait Frame */}
-                  <div className="relative aspect-[4/4.7] w-full overflow-hidden bg-[#E8E4D8]">
-                    <img
-                      src={perfume.image}
-                      alt={perfume.imageAlt}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center transition-transform duration-[1400ms] ease-out group-hover:scale-105"
-                    />
+          {/* Right Steady Scroll Arrow (Zero transform jump / zero moving animation!) */}
+          <div className="hidden lg:flex items-center absolute inset-y-0 right-0 z-30 pointer-events-none">
+            <button
+              type="button"
+              onClick={() => handleStep(1)}
+              aria-label="Next fragrance"
+              className="pointer-events-auto cursor-pointer inline-flex items-center justify-center w-12 h-12 min-w-[48px] min-h-[48px] rounded-full backdrop-blur-md transition-colors duration-200 hover:bg-[#241A14] hover:text-[#FAF6F0] hover:border-[#241A14]"
+              style={{
+                backgroundColor: 'rgba(250, 246, 240, 0.90)',
+                border: '1px solid rgba(36, 26, 20, 0.24)',
+                color: '#241A14',
+                boxShadow: '0 12px 26px -12px rgba(24, 16, 10, 0.22)',
+              }}
+            >
+              <ArrowRight size={17} weight="light" aria-hidden="true" />
+            </button>
+          </div>
 
-                    {/* Subtle Lumina Frosted Hover Overlay */}
-                    <div className="absolute inset-0 bg-black/10 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-3 p-6">
-                      <button
-                        type="button"
-                        onClick={() => onBuyNow(perfume, activeSize)}
-                        className="btn-tactile min-h-[46px] bg-white text-[#2C2A26] hover:bg-[#2C2A26] hover:text-white py-3.5 px-8 font-sans text-[11px] font-bold tracking-[0.28em] uppercase shadow-xl"
+          {/* DESKTOP PHYSICAL 3-SLOT GLIDE TRACK (All 6 Cards Persistently Mounted -> Silky Glide!) */}
+          <div className="hidden lg:flex relative h-[505px] xl:h-[560px] max-w-[1180px] mx-auto items-center justify-center overflow-hidden">
+            {perfumes.map((perfume, idx) => {
+              const slot = currentSlots[perfume.id];
+              const prevSlot = prevSlotsRef.current[perfume.id] ?? slot;
+              const isCenter = slot === 0;
+              const isVisible = Math.abs(slot) <= 1;
+              const isWrappingBehind = Math.abs(slot - prevSlot) > 1 && !isVisible;
+              const editionNo = String(idx + 1).padStart(2, '0');
+              const defaultSize = perfume.sizes[0];
+
+              const targetX =
+                slot === 0
+                  ? '0%'
+                  : slot === -1
+                  ? '-92%'
+                  : slot === 1
+                  ? '92%'
+                  : slot < 0
+                  ? '-168%'
+                  : '168%';
+
+              const targetScale = isCenter ? 1 : isVisible ? 0.885 : 0.78;
+              const targetOpacity = isCenter ? 1 : isVisible ? 0.95 : 0;
+              const zIndex = isCenter ? 20 : isVisible ? 10 : 1;
+
+              return (
+                <motion.article
+                  key={perfume.id}
+                  aria-hidden={!isVisible}
+                  initial={false}
+                  animate={{
+                    x: targetX,
+                    scale: targetScale,
+                    opacity: targetOpacity,
+                  }}
+                  transition={
+                    reduce || isWrappingBehind
+                      ? { duration: 0 }
+                      : { duration: 0.62, ease: [0.22, 1, 0.36, 1] }
+                  }
+                  onClick={
+                    slot === -1
+                      ? () => handleStep(-1)
+                      : slot === 1
+                      ? () => handleStep(1)
+                      : undefined
+                  }
+                  className={[
+                    'group absolute w-[36.5%] aspect-[3/3.9] overflow-hidden select-none will-change-transform',
+                    isCenter ? 'rounded-[8px]' : isVisible ? 'cursor-pointer' : 'pointer-events-none',
+                  ].join(' ')}
+                  style={{
+                    zIndex,
+                    border: isCenter
+                      ? '1px solid rgba(252, 248, 240, 0.90)'
+                      : '1px solid rgba(252, 248, 240, 0)',
+                    boxShadow: isCenter
+                      ? '0 36px 76px -18px rgba(24, 16, 10, 0.38), 0 12px 28px -10px rgba(24, 16, 10, 0.22)'
+                      : '0 22px 48px -24px rgba(24, 16, 10, 0.24)',
+                  }}
+                >
+                  {/* Full-Bleed Moody Editorial Bottle Photograph (No Nested Remount Flash!) */}
+                  <img
+                    src={perfume.boutiqueImage}
+                    alt={perfume.imageAlt}
+                    loading="lazy"
+                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+                  />
+
+                  {/* Soft Subtle Card Framing Gradient */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background: isCenter
+                        ? 'linear-gradient(180deg, rgba(20, 14, 10, 0.32) 0%, rgba(20, 14, 10, 0.0) 36%, rgba(20, 14, 10, 0.0) 74%, rgba(16, 11, 8, 0.52) 100%)'
+                        : 'linear-gradient(180deg, rgba(16, 12, 9, 0.38) 0%, rgba(16, 12, 9, 0.06) 38%, rgba(16, 12, 9, 0.08) 72%, rgba(14, 10, 8, 0.58) 100%)',
+                    }}
+                  />
+
+                  {/* Minimal Card Overlay */}
+                  <div className="relative z-10 h-full p-7 xl:p-8 flex flex-col justify-between">
+                    <div>
+                      <p
+                        className="font-sans text-[10px] font-light tracking-[0.28em] uppercase"
+                        style={{ color: 'rgba(245, 239, 231, 0.80)' }}
                       >
-                        Buy Now
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onInspect3D(perfume)}
-                        className="btn-tactile min-h-[44px] px-5 bg-[#FCFAF8]/90 text-[#1A1918] hover:bg-[#1A1918] hover:text-[#FCFAF8] font-sans text-[10px] font-bold tracking-[0.24em] uppercase"
-                      >
-                        Inspect 3D
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Clean Lumina Edition Header & INR Price */}
-                  <div className="mt-6">
-                    <p
-                      className="font-sans text-[10px] font-bold tracking-[0.24em] uppercase flex items-center justify-between gap-2"
-                      style={{ color: 'var(--ink-secondary)' }}
-                    >
-                      <span>
-                        EDITION {editionNumber}{' '}
-                        <span className="ml-2 text-[#8B7355]">{perfume.subtitle}</span>
-                      </span>
-                      {perfume.isFlagship && (
-                        <span style={{ color: 'var(--gold-text)' }}>Signature</span>
-                      )}
-                    </p>
-
-                    <div className="mt-2 flex items-baseline justify-between gap-4">
+                        Edition {editionNo}
+                      </p>
                       <h3
-                        className="font-serif text-[32px] sm:text-[36px] leading-[1.04] font-light transition-colors duration-300 group-hover:text-[#8B7355]"
-                        style={{ color: 'var(--ink-primary)' }}
+                        className="mt-2 font-serif font-light leading-[0.94] tracking-[0.03em] uppercase"
+                        style={{
+                          fontSize:
+                            perfume.name.length > 10
+                              ? 'clamp(2.0rem, 2.45vw, 2.65rem)'
+                              : 'clamp(2.3rem, 3.1vw, 3.15rem)',
+                          color: '#FAF6F0',
+                        }}
                       >
                         {perfume.name}
                       </h3>
-
-                      <span
-                        className="font-sans text-[13px] font-bold tracking-[0.16em] tabular-nums shrink-0"
-                        style={{ color: 'var(--ink-primary)' }}
+                      <p
+                        className="mt-2 font-sans text-[10px] font-light tracking-[0.30em] uppercase"
+                        style={{ color: 'rgba(245, 239, 231, 0.86)' }}
                       >
-                        {formatInr(activeSize.price)}
-                      </span>
+                        {perfume.subtitle}
+                      </p>
                     </div>
 
+                    <div className="flex items-end justify-between gap-4">
+                      <div>
+                        {perfume.isFlagship && (
+                          <span
+                            className="font-sans text-[10px] font-light tracking-[0.28em] uppercase"
+                            style={{ color: 'rgba(245, 239, 231, 0.84)' }}
+                          >
+                            Signature
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col items-end gap-3.5">
+                        <button
+                          type="button"
+                          tabIndex={isVisible ? 0 : -1}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onBuyNow(perfume, defaultSize);
+                          }}
+                          aria-label={`Buy ${perfume.name} ${perfume.subtitle} for ${formatInr(
+                            defaultSize.price
+                          )}`}
+                          className="cursor-pointer min-w-[44px] min-h-[44px] w-11 h-11 rounded-full inline-flex items-center justify-center backdrop-blur-[4px] transition-colors duration-200 hover:bg-[#FAF6F0] hover:text-[#241A14] hover:border-[#FAF6F0]"
+                          style={{
+                            border: '1px solid rgba(250, 246, 240, 0.60)',
+                            backgroundColor: 'rgba(20, 15, 11, 0.24)',
+                            color: '#FAF6F0',
+                          }}
+                        >
+                          <ArrowRight size={15} weight="light" aria-hidden="true" />
+                        </button>
+
+                        <span
+                          className="font-serif italic font-light text-[23px] leading-none tabular-nums"
+                          style={{ color: '#FAF6F0' }}
+                        >
+                          {formatInr(defaultSize.price)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+
+          {/* MOBILE SINGLE-CARD SMOOTH SLIDE SHOWCASE (< 1024px) */}
+          <div className="lg:hidden relative max-w-[420px] mx-auto overflow-hidden">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.article
+                key={activeMobilePerfume.id}
+                initial={reduce ? false : { opacity: 0, x: slideDir * 28 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={reduce ? undefined : { opacity: 0, x: -slideDir * 28 }}
+                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                className="relative aspect-[3/3.9] overflow-hidden rounded-[8px] select-none"
+                style={{
+                  border: '1px solid rgba(252, 248, 240, 0.88)',
+                  boxShadow: '0 28px 58px -18px rgba(24, 16, 10, 0.34)',
+                }}
+              >
+                <img
+                  src={activeMobilePerfume.boutiqueImage}
+                  alt={activeMobilePerfume.imageAlt}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(20, 14, 10, 0.34) 0%, rgba(20, 14, 10, 0.0) 36%, rgba(20, 14, 10, 0.0) 74%, rgba(16, 11, 8, 0.54) 100%)',
+                  }}
+                />
+                <div className="relative z-10 h-full p-7 flex flex-col justify-between">
+                  <div>
                     <p
-                      className="mt-2 font-sans text-[12px] leading-[1.7] line-clamp-2"
-                      style={{ color: 'var(--ink-secondary)' }}
+                      className="font-sans text-[10px] font-light tracking-[0.28em] uppercase"
+                      style={{ color: 'rgba(245, 239, 231, 0.80)' }}
                     >
-                      {perfume.tagline}
+                      Edition {activeMobileEditionNo}
+                    </p>
+                    <h3
+                      className="mt-2 font-serif font-light leading-[0.94] tracking-[0.03em] uppercase text-[2.35rem]"
+                      style={{ color: '#FAF6F0' }}
+                    >
+                      {activeMobilePerfume.name}
+                    </h3>
+                    <p
+                      className="mt-2 font-sans text-[10px] font-light tracking-[0.30em] uppercase"
+                      style={{ color: 'rgba(245, 239, 231, 0.86)' }}
+                    >
+                      {activeMobilePerfume.subtitle}
                     </p>
                   </div>
-                </div>
 
-                {/* Clean Volume Tabs & Action Hairline Footer */}
-                <div
-                  className="mt-5 pt-3 pb-4 border-t border-b flex flex-col gap-3"
-                  style={{
-                    borderTopColor: 'rgba(44, 42, 38, 0.10)',
-                    borderBottomColor: 'rgba(44, 42, 38, 0.22)',
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      {perfume.sizes.map((size) => {
-                        const active = size.ml === activeSize.ml;
-                        return (
-                          <button
-                            key={size.ml}
-                            type="button"
-                            aria-pressed={active}
-                            data-active={active ? 'true' : undefined}
-                            onClick={() =>
-                              setSelectedSizes((prev) => ({ ...prev, [perfume.id]: size.ml }))
-                            }
-                            className="tab-underline min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-sans text-[11px] font-bold tracking-[0.1em] uppercase tabular-nums"
-                            style={{
-                              color: active ? 'var(--ink-primary)' : 'var(--ink-muted)',
-                            }}
-                          >
-                            {size.label}
-                          </button>
-                        );
-                      })}
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      {activeMobilePerfume.isFlagship && (
+                        <span
+                          className="font-sans text-[10px] font-light tracking-[0.28em] uppercase"
+                          style={{ color: 'rgba(245, 239, 231, 0.84)' }}
+                        >
+                          Signature
+                        </span>
+                      )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onInspect3D(perfume)}
-                      aria-label={`View ${perfume.name} in 3D`}
-                      className="btn-tactile min-h-[44px] min-w-[44px] inline-flex items-center justify-end font-sans text-[11px] font-bold tracking-[0.18em] uppercase hover:text-[#1A1918]"
-                      style={{ color: 'var(--gold-text)' }}
-                    >
-                      3D View
-                    </button>
-                  </div>
+                    <div className="flex flex-col items-end gap-3.5">
+                      <button
+                        type="button"
+                        onClick={() => onBuyNow(activeMobilePerfume, activeMobileSize)}
+                        aria-label={`Buy ${activeMobilePerfume.name} ${activeMobilePerfume.subtitle} for ${formatInr(
+                          activeMobileSize.price
+                        )}`}
+                        className="cursor-pointer min-w-[44px] min-h-[44px] w-11 h-11 rounded-full inline-flex items-center justify-center backdrop-blur-[4px] transition-colors duration-200 hover:bg-[#FAF6F0] hover:text-[#241A14]"
+                        style={{
+                          border: '1px solid rgba(250, 246, 240, 0.60)',
+                          backgroundColor: 'rgba(20, 15, 11, 0.24)',
+                          color: '#FAF6F0',
+                        }}
+                      >
+                        <ArrowRight size={15} weight="light" aria-hidden="true" />
+                      </button>
 
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => onBuyNow(perfume, activeSize)}
-                      className="btn-tactile btn-primary flex-1 min-h-[44px] px-4 font-sans text-[11px] font-bold tracking-[0.24em] uppercase"
-                    >
-                      Buy Now
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onAddToBag(perfume, activeSize)}
-                      className="btn-tactile btn-secondary min-h-[44px] px-4 font-sans text-[11px] font-bold tracking-[0.2em] uppercase"
-                    >
-                      + Bag
-                    </button>
+                      <span
+                        className="font-serif italic font-light text-[22px] leading-none tabular-nums"
+                        style={{ color: '#FAF6F0' }}
+                      >
+                        {formatInr(activeMobileSize.price)}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </motion.article>
-            );
-          })}
+            </AnimatePresence>
+          </div>
+
+          {/* Clean Dot Paginator (Zero Flanking Long Hyphens) + Steady Mobile Arrows */}
+          <div className="mt-6 lg:mt-7 flex items-center justify-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => handleStep(-1)}
+              aria-label="Previous fragrance"
+              className="lg:hidden cursor-pointer min-w-[44px] min-h-[44px] w-11 h-11 rounded-full inline-flex items-center justify-center transition-colors duration-200 hover:bg-[#241A14] hover:text-[#FAF6F0]"
+              style={{
+                border: '1px solid rgba(36, 26, 20, 0.24)',
+                color: '#241A14',
+              }}
+            >
+              <ArrowLeft size={15} weight="light" aria-hidden="true" />
+            </button>
+
+            <div
+              role="tablist"
+              aria-label="Browse all six editions"
+              className="flex items-center gap-0.5"
+            >
+              {perfumes.map((p, idx) => {
+                const active = idx === centerIndex;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`Focus Edition 0${idx + 1}: ${p.name}`}
+                    onClick={() => handleSelectIndex(idx)}
+                    className="cursor-pointer min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
+                  >
+                    <span
+                      className="block rounded-full transition-colors duration-200"
+                      style={{
+                        width: active ? '7px' : '6px',
+                        height: active ? '7px' : '6px',
+                        backgroundColor: active ? '#241A14' : 'transparent',
+                        border: active
+                          ? '1px solid #241A14'
+                          : '1px solid rgba(36, 26, 20, 0.36)',
+                      }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleStep(1)}
+              aria-label="Next fragrance"
+              className="lg:hidden cursor-pointer min-w-[44px] min-h-[44px] w-11 h-11 rounded-full inline-flex items-center justify-center transition-colors duration-200 hover:bg-[#241A14] hover:text-[#FAF6F0]"
+              style={{
+                border: '1px solid rgba(36, 26, 20, 0.24)',
+                color: '#241A14',
+              }}
+            >
+              <ArrowRight size={15} weight="light" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

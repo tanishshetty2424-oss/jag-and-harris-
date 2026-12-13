@@ -86,13 +86,13 @@ export function getBottleLabelTexture(
     // Main hot-stamped perfume title centered strictly inside front camera arc
     drawTrackedText(
       perfume.name,
-      500,
-      192,
-      '600',
+      535,
+      176,
+      '500',
       false,
-      12,
-      1.16,
-      1040,
+      14,
+      1.12,
+      1020,
       perfume.shader.foilPrimary,
       perfume.shader.foilEdge,
       perfume.shader.foilHighlight
@@ -100,32 +100,32 @@ export function getBottleLabelTexture(
 
     // Calligraphic house signature tucked gracefully below title
     drawTrackedText(
-      'Jags & Haris',
-      748,
-      102,
-      '500',
+      'Jag & Harry\'s',
+      760,
+      88,
+      '400',
       true,
-      4,
-      1.04,
-      780,
+      3,
+      1.02,
+      740,
       perfume.shader.foilPrimary,
       perfume.shader.foilEdge,
       perfume.shader.foilHighlight
     );
 
-    // Lower fragrance edition subtitle resting on the milky frosted heel
+    // Lower fragrance edition subtitle in elegant italic serif on the warm frosted base
     drawTrackedText(
       perfume.subtitle,
-      1792,
-      118,
-      '500',
-      false,
-      7,
-      1.04,
-      960,
-      perfume.shader.foilPrimary,
+      1720,
+      112,
+      '400',
+      true,
+      4,
+      1.02,
+      940,
+      perfume.shader.foilHighlight,
       perfume.shader.foilEdge,
-      perfume.shader.foilHighlight
+      '#fffaf0'
     );
   }
 

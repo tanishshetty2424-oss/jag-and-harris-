@@ -39,6 +39,7 @@ interface ShoppingBagDrawerProps {
   onUpdateQty: (key: string, delta: number) => void;
   onRemoveItem: (key: string) => void;
   onClearBag: () => void;
+  onExploreCollections?: () => void;
 }
 
 type DrawerStep = 'bag' | 'checkout' | 'confirmed';
@@ -50,6 +51,7 @@ export function ShoppingBagDrawer({
   onUpdateQty,
   onRemoveItem,
   onClearBag,
+  onExploreCollections,
 }: ShoppingBagDrawerProps) {
   const [step, setStep] = useState<DrawerStep>('bag');
   const [engraving, setEngraving] = useState('');
@@ -198,10 +200,13 @@ export function ShoppingBagDrawer({
                 </p>
                 <button
                   type="button"
-                  onClick={() => handleOpenChange(false)}
-                  className="mt-6 btn-tactile btn-secondary h-11 px-6 text-[14px] font-semibold tracking-[0.06em]"
+                  onClick={() => {
+                    handleOpenChange(false);
+                    onExploreCollections?.();
+                  }}
+                  className="mt-6 btn-tactile btn-secondary h-11 px-6 font-sans text-[11px] font-medium tracking-[0.22em] uppercase"
                 >
-                  Explore Collection
+                  Explore Collections
                 </button>
               </div>
             )}
@@ -576,7 +581,7 @@ export function ShoppingBagDrawer({
                 <button
                   type="button"
                   onClick={() => handleOpenChange(false)}
-                  className="mt-8 btn-tactile btn-primary h-12 px-7 text-[14px] font-semibold tracking-[0.08em] uppercase"
+                  className="mt-8 btn-tactile btn-primary h-12 px-7 font-sans text-[11px] font-medium tracking-[0.22em] uppercase"
                 >
                   Continue Browsing
                 </button>
@@ -593,7 +598,7 @@ export function ShoppingBagDrawer({
                 backgroundColor: 'var(--bg-page)',
               }}
             >
-              <div className="space-y-1.5 text-[16px]">
+              <div className="space-y-1.5 text-[15px]">
                 <div className="flex justify-between" style={{ color: 'var(--ink-secondary)' }}>
                   <span>Same-Day Delivery</span>
                   <span className="tabular-nums">
@@ -601,11 +606,11 @@ export function ShoppingBagDrawer({
                   </span>
                 </div>
                 <div
-                  className="flex justify-between text-[18px] font-medium pt-1"
+                  className="flex justify-between items-baseline text-[16px] font-normal pt-1"
                   style={{ color: 'var(--ink-primary)' }}
                 >
                   <span>Total</span>
-                  <span className="font-display text-[24px] font-medium tabular-nums">
+                  <span className="font-serif italic text-[26px] font-light tabular-nums">
                     {formatInr(total)}
                   </span>
                 </div>
@@ -615,7 +620,7 @@ export function ShoppingBagDrawer({
                 <button
                   type="button"
                   onClick={() => setStep('checkout')}
-                  className="btn-tactile btn-primary w-full h-12 text-[14px] font-semibold tracking-[0.10em] uppercase"
+                  className="btn-tactile btn-primary w-full h-12 font-sans text-[11px] font-medium tracking-[0.22em] uppercase"
                 >
                   Proceed to Checkout
                 </button>
@@ -624,9 +629,9 @@ export function ShoppingBagDrawer({
                   type="submit"
                   form="demo-checkout-form"
                   disabled={submitting}
-                  className="btn-tactile btn-primary w-full h-12 inline-flex items-center justify-center gap-2 text-[14px] font-semibold tracking-[0.10em] uppercase"
+                  className="btn-tactile btn-primary w-full h-12 inline-flex items-center justify-center gap-2 font-sans text-[11px] font-medium tracking-[0.22em] uppercase"
                 >
-                  <LockSimple size={16} weight="light" aria-hidden="true" />
+                  <LockSimple size={15} weight="light" aria-hidden="true" />
                   <span>{submitting ? 'Confirming...' : `Place Order (${formatInr(total)})`}</span>
                 </button>
               )}

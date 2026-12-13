@@ -8,9 +8,8 @@ interface LuminaFooterProps {
 }
 
 /**
- * Exact Lumina Editorial Footer (#1A1918 Charcoal Salon, #F8F6F0 Warm Ivory, #8B7355 Bronze Headers)
- * featuring "Join the Inner Circle." minimal bottom-bordered newsletter, clean 2-column index,
- * and colossal light Cormorant Garamond "JAGS & HARIS" wordmark across the bottom.
+ * Warm Espresso Salon Footer (#1C1510) seamlessly continuing the sunlit Coffret stage,
+ * matching the site-wide Cormorant Garamond (light) + Plus Jakarta Sans (clean regular) system.
  */
 export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps) {
   const [email, setEmail] = useState('');
@@ -25,13 +24,13 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
     }
     setSubmitted(true);
     setEmail('');
-    toast.success('Welcome to the JAGS & HARIS Inner Circle.');
+    toast.success("Welcome to the JAG & HARRY'S Inner Circle.");
   };
 
   return (
     <footer
       id="lumina-footer"
-      className="relative z-[25] py-24 md:py-32 px-6 md:px-16"
+      className="relative z-[25] py-24 md:py-28 px-6 md:px-16"
       style={{
         backgroundColor: 'var(--bg-footer)',
         color: 'var(--footer-ink)',
@@ -43,11 +42,11 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
         style={{ borderColor: 'var(--footer-border)' }}
       >
         <div className="max-w-md w-full">
-          <h3 className="font-serif text-3xl sm:text-4xl font-light leading-tight">
+          <h3 className="font-serif text-3xl sm:text-4xl font-light leading-tight tracking-[0.01em]">
             Join the Inner Circle.
           </h3>
           <p
-            className="mt-4 font-sans text-[12px] tracking-[0.12em] leading-relaxed"
+            className="mt-4 font-sans text-[12px] font-light tracking-[0.10em] leading-relaxed"
             style={{ color: 'var(--footer-muted)' }}
           >
             Subscribe for private batch releases, complimentary cap engraving, and priority
@@ -58,7 +57,7 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
             onSubmit={handleSubmit}
             noValidate
             className="mt-8 pb-2 border-b flex items-center justify-between gap-4"
-            style={{ borderColor: 'rgba(248, 246, 240, 0.30)' }}
+            style={{ borderColor: 'rgba(245, 239, 231, 0.30)' }}
           >
             <label htmlFor="inner-circle-email" className="sr-only">
               Email Address
@@ -69,11 +68,11 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email Address"
-              className="flex-1 min-h-[44px] bg-transparent outline-none font-sans text-[13px] tracking-[0.08em] text-[#F8F6F0] placeholder:text-[#F8F6F0]/40"
+              className="flex-1 min-h-[44px] bg-transparent outline-none font-sans text-[13px] font-light tracking-[0.08em] text-[#FAF6F0] placeholder:text-[#FAF6F0]/45"
             />
             <button
               type="submit"
-              className="btn-tactile min-h-[44px] px-2 font-sans text-[12px] font-bold tracking-[0.22em] uppercase hover:text-[#C4A358]"
+              className="btn-tactile min-h-[44px] px-2 font-sans text-[11px] font-medium tracking-[0.24em] uppercase hover:text-[#E8D2AC]"
               style={{ color: 'var(--footer-ink)' }}
             >
               {submitted ? 'JOINED' : 'SUBMIT'}
@@ -83,10 +82,10 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
 
         <nav
           aria-label="Footer navigation"
-          className="grid grid-cols-2 gap-12 sm:gap-20 font-sans text-[12px] tracking-[0.16em] uppercase"
+          className="grid grid-cols-2 gap-12 sm:gap-20 font-sans text-[11px] font-normal tracking-[0.20em] uppercase"
         >
           <div>
-            <h4 className="font-bold" style={{ color: 'var(--gold-text)' }}>
+            <h4 className="font-medium" style={{ color: '#C9AE82' }}>
               Explore
             </h4>
             <ul className="mt-4 space-y-1">
@@ -94,16 +93,16 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
                 <button
                   type="button"
                   onClick={() => onNavigateSection('top')}
-                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#C4A358]"
+                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#E8D2AC]"
                 >
-                  The House
+                  Home
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigateSection('collection')}
-                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#C4A358]"
+                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#E8D2AC]"
                 >
                   Collections
                 </button>
@@ -112,25 +111,25 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
                 <button
                   type="button"
                   onClick={() => onNavigateSection('notes')}
-                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#C4A358]"
+                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#E8D2AC]"
                 >
-                  Raw Notes
+                  Ingredients
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigateSection('discovery')}
-                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#C4A358]"
+                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#E8D2AC]"
                 >
-                  Coffret
+                  Discovery Set
                 </button>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-bold" style={{ color: 'var(--gold-text)' }}>
+            <h4 className="font-medium" style={{ color: '#C9AE82' }}>
               Client Care
             </h4>
             <ul className="mt-4 space-y-1">
@@ -138,7 +137,7 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
                 <button
                   type="button"
                   onClick={onOpenBag}
-                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#C4A358]"
+                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#E8D2AC]"
                 >
                   Same-Day Delivery
                 </button>
@@ -147,7 +146,7 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
                 <button
                   type="button"
                   onClick={onOpenBag}
-                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#C4A358]"
+                  className="btn-tactile min-h-[44px] inline-flex items-center uppercase hover:text-[#E8D2AC]"
                 >
                   Cap Monogram
                 </button>
@@ -163,20 +162,20 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
         </nav>
       </div>
 
-      {/* Bottom Row: Colossal Light Serif JAGS & HARIS Wordmark + Copyright */}
+      {/* Bottom Row: Colossal Light Serif JAG & HARRY'S Wordmark + Copyright */}
       <div className="max-w-7xl mx-auto pt-14 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
         <p
-          className="font-serif font-light leading-[0.82] tracking-tighter uppercase opacity-90 select-none"
-          style={{ fontSize: 'clamp(3.2rem, 10.5vw, 10.5rem)' }}
+          className="font-serif font-light leading-[0.86] tracking-[0.02em] uppercase opacity-90 select-none whitespace-nowrap"
+          style={{ fontSize: 'clamp(2.4rem, 7.6vw, 7.8rem)' }}
         >
-          JAGS &amp; HARIS
+          JAG &amp; HARRY&apos;S
         </p>
 
         <p
-          className="font-sans text-[10px] tracking-[0.22em] uppercase shrink-0"
+          className="font-sans text-[10px] font-light tracking-[0.22em] uppercase shrink-0"
           style={{ color: 'var(--footer-subtle)' }}
         >
-          © 2026 JAGS &amp; HARIS. ALL RIGHTS RESERVED.
+          © 2026 JAG &amp; HARRY&apos;S. ALL RIGHTS RESERVED.
         </p>
       </div>
     </footer>

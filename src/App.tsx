@@ -13,15 +13,12 @@ import type { BottleChoreographyState, BottleOrbitRef } from './three/GlobalBott
 import { LuminaNavbar } from './components/LuminaNavbar';
 import { LuminaScrollStage } from './components/LuminaScrollStage';
 import { ExclusiveArchiveSection } from './components/ExclusiveArchiveSection';
+import { HouseNotesSection } from './components/HouseNotesSection';
+import { LuminaFooter } from './components/LuminaFooter';
+import { CoutureLoader } from './components/CoutureLoader';
 import type { BagItem } from './components/ShoppingBagDrawer';
 
 const GlobalBottleCanvas = lazy(() => import('./three/GlobalBottleCanvas'));
-const HouseNotesSection = lazy(() =>
-  import('./components/HouseNotesSection').then((m) => ({ default: m.HouseNotesSection }))
-);
-const LuminaFooter = lazy(() =>
-  import('./components/LuminaFooter').then((m) => ({ default: m.LuminaFooter }))
-);
 const InspectorModal = lazy(() =>
   import('./components/InspectorModal').then((m) => ({ default: m.InspectorModal }))
 );
@@ -50,6 +47,18 @@ export function App() {
   const [bagOpen, setBagOpen] = useState(false);
   const [bagMounted, setBagMounted] = useState(false);
   const [bagItems, setBagItems] = useState<BagItem[]>([]);
+  const [revealed, setRevealed] = useState(false);
+  const [webglReady, setWebglReady] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
+  );
+
+  const handleWebglReady = useCallback(() => {
+    setWebglReady(true);
+  }, []);
+
+  const handleRevealStart = useCallback(() => {
+    setRevealed(true);
+  }, []);
 
   const openBag = useCallback(() => {
     setBagMounted(true);
@@ -61,10 +70,10 @@ export function App() {
 
   const choreographyRef = useRef<BottleChoreographyState>({
     posX: 0,
-    posY: -0.95,
+    posY: -0.28,
     scrollRotY: 0,
     scrollRotX: 0.02,
-    cameraDist: 30.2,
+    cameraDist: 36.6,
     capLift: 0,
     scrollProgress: 0,
     opacity: 1,
@@ -121,67 +130,26 @@ export function App() {
       mm.add('(min-width: 1024px)', () => {
         if (!stageRef.current) return;
 
-        // 400vh Continuous Scroll Choreography matching Lumina's 4 Beats:
-        // Beat 1 (0–25%): Centered floating bottle + clustered orbiting editorial photos
-        // Beat 2 (25–55%): Bottle shifts gently right as left "Mastery of Scent." enters & gold cap levitates
-        // Beat 3 (55–80%): Bottle drifts left as right "Liquid Gold." enters with elevated hovering cap
-        // Beat 4 (80–100%): Bottle re-centers cleanly above "EXPERIENCE IT." & magnetic cap seals down
-        const stageTl = gsap.timeline({
+        // Smooth curtain transition strictly from Hero -> Collections (rest of page scrolls naturally)
+        gsap.to(choreo, {
+          posY: 0.45,
+          scrollProgress: 0.12,
+          ease: 'none',
           scrollTrigger: {
-            trigger: stageRef.current,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 1.05,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              choreo.scrollProgress = self.progress;
-            },
+            trigger: '#anchor-collection',
+            start: 'top 100%',
+            end: 'top 0%',
+            scrub: true,
           },
         });
 
-        stageTl
-          // Beat 1 -> Beat 2 (Mastery of Scent on Left; Bottle glides right + tilts + cap lifts cleanly below navbar)
-          .to(choreo, {
-            posX: 2.05,
-            posY: -1.18,
-            scrollRotY: -0.24,
-            scrollRotX: 0.08,
-            cameraDist: 30.0,
-            capLift: 1.12,
-            duration: 0.34,
-            ease: 'power1.inOut',
-          })
-          // Beat 2 -> Beat 3 (Liquid Gold on Right; Bottle glides left + cap hovers cleanly below navbar)
-          .to(choreo, {
-            posX: -2.05,
-            posY: -1.24,
-            scrollRotY: 0.22,
-            scrollRotX: 0.07,
-            cameraDist: 30.4,
-            capLift: 1.28,
-            duration: 0.34,
-            ease: 'power1.inOut',
-          })
-          // Beat 3 -> Beat 4 (EXPERIENCE IT. centered; Bottle rises gracefully above bottom CTAs & cap seals shut!)
-          .to(choreo, {
-            posX: 0,
-            posY: 1.38,
-            scrollRotY: 0,
-            scrollRotX: 0.02,
-            cameraDist: 30.8,
-            capLift: 0,
-            duration: 0.32,
-            ease: 'power1.inOut',
-          });
-
-        // Smoothly fade out sticky 3D canvas as Exclusive Archive (#F0EBE1) scrolls over it
         gsap.to(choreo, {
           opacity: 0,
           ease: 'none',
           scrollTrigger: {
-            trigger: '#collection',
-            start: 'top 95%',
-            end: 'top 45%',
+            trigger: '#anchor-collection',
+            start: 'top 42%',
+            end: 'top 6%',
             scrub: true,
           },
         });
@@ -199,12 +167,24 @@ export function App() {
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (inspectedPerfume || bagOpen) {
+    if (!revealed || inspectedPerfume || bagOpen) {
       lenis.stop();
     } else {
       lenis.start();
     }
-  }, [inspectedPerfume, bagOpen]);
+  }, [revealed, inspectedPerfume, bagOpen]);
+
+  // Lock body scroll cleanly while the real-asset loading curtain is up
+  useEffect(() => {
+    if (!revealed) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [revealed]);
 
   const handleNavigateBeat = useCallback((beatIndex: number) => {
     const targetY = beatIndex * window.innerHeight;
@@ -216,14 +196,32 @@ export function App() {
   }, []);
 
   const handleNavigateSection = useCallback((sectionId: string) => {
-    const target = document.getElementById(sectionId);
+    if (sectionId === 'top') {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { duration: 1.05 });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+      return;
+    }
+    const target =
+      document.getElementById(`anchor-${sectionId}`) ?? document.getElementById(sectionId);
     if (!target) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -64 });
+      lenisRef.current.scrollTo(target, { offset: 0, duration: 1.1 });
     } else {
       target.scrollIntoView({ behavior: 'auto' });
     }
   }, []);
+
+  const handleExploreCollectionsFromBag = useCallback(() => {
+    setBagOpen(false);
+    // Let Vaul close & Lenis resume cleanly, then glide directly to the Collections curtain
+    window.setTimeout(() => {
+      lenisRef.current?.start();
+      handleNavigateSection('collection');
+    }, 180);
+  }, [handleNavigateSection]);
 
   const handleToggleCapLift = useCallback(() => {
     setIsCapLifted((prev) => {
@@ -402,7 +400,10 @@ export function App() {
   const totalBagCount = bagItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="min-h-[100dvh] relative bg-[#FCFAF8] text-[#1A1918]">
+    <div className="min-h-[100dvh] relative bg-[#FAF4EE] text-[#241A14]">
+      {/* Genuine Real-Asset Preloading Velvet Curtain (Fonts + All 29 Decoded Images + WebGL Ready) */}
+      <CoutureLoader webglReady={webglReady} onRevealStart={handleRevealStart} />
+
       {/* Exact Lumina Paper Film Grain Overlay */}
       <div className="lumina-grain" aria-hidden="true" />
 
@@ -410,11 +411,12 @@ export function App() {
       <Suspense fallback={null}>
         <GlobalBottleCanvas
           activePerfume={activePerfume}
-          revealed={true}
+          revealed={revealed}
           choreographyRef={choreographyRef}
           orbitRef={orbitRef}
           interactiveMode={inspectedPerfume ? 'modal' : 'stage'}
           resetSignal={resetSignal}
+          onReady={handleWebglReady}
         />
       </Suspense>
 
@@ -426,29 +428,30 @@ export function App() {
         onNavigateSection={handleNavigateSection}
       />
 
-      <main>
-        {/* 400vh Sticky 3D Scroll Storytelling Stage (4 Lumina Beats) */}
-        <LuminaScrollStage
-          ref={stageRef}
-          perfumes={PERFUMES}
-          activePerfume={activePerfume}
-          onSelectPerfume={setActivePerfume}
-          onExploreCollection={() => handleNavigateSection('collection')}
-          onAddToBag={handleAddToBag}
-          onBuyNow={handleBuyNow}
-          orbitRef={orbitRef}
-        />
+      {/* Continuous Sticky Curtain Stack: Hero -> Collections -> Ingredients -> Discovery Coffret -> Footer */}
+      <div className="relative">
+        <main className="contents">
+          {/* 100vh Sunlit Stone 3D Hero */}
+          <LuminaScrollStage
+            ref={stageRef}
+            perfumes={PERFUMES}
+            activePerfume={activePerfume}
+            onSelectPerfume={setActivePerfume}
+            onExploreCollection={() => handleNavigateSection('collection')}
+            onBuyNow={handleBuyNow}
+            orbitRef={orbitRef}
+          />
 
-        {/* Exact Lumina Exclusive Archive (#F0EBE1 Warm Linen) for All 6 Real Perfumes */}
-        <ExclusiveArchiveSection
-          perfumes={PERFUMES}
-          onAddToBag={handleAddToBag}
-          onBuyNow={handleBuyNow}
-          onInspect3D={handleInspect3D}
-        />
+          {/* Non-sticky scroll sentinel for Collections curtain */}
+          <div id="anchor-collection" className="h-0 w-full pointer-events-none" aria-hidden="true" />
+          <ExclusiveArchiveSection
+            perfumes={PERFUMES}
+            onAddToBag={handleAddToBag}
+            onBuyNow={handleBuyNow}
+            onInspect3D={handleInspect3D}
+          />
 
-        {/* Cohesive Lumina Raw Composition & La Collection Coffret (#FCFAF8) */}
-        <Suspense fallback={<div className="min-h-[50vh] bg-[#FCFAF8]" />}>
+          {/* Ingredients & Discovery Coffret Sticky Curtains (with non-sticky sentinels) */}
           <HouseNotesSection
             perfumes={PERFUMES}
             onInspect3D={handleInspect3D}
@@ -456,16 +459,15 @@ export function App() {
             onBuyNow={handleBuyNow}
             onAddCoffret={handleAddCoffret}
           />
-        </Suspense>
-      </main>
+        </main>
 
-      {/* Exact Lumina Dark Charcoal Editorial Footer (#1A1918) */}
-      <Suspense fallback={null}>
+        {/* Non-sticky scroll sentinel & Final Warm Espresso Footer Curtain */}
+        <div id="anchor-footer" className="h-0 w-full pointer-events-none" aria-hidden="true" />
         <LuminaFooter
           onNavigateSection={handleNavigateSection}
           onOpenBag={openBag}
         />
-      </Suspense>
+      </div>
 
       {/* 360-Degree Interactive 3D Bottle Inspector */}
       {inspectedPerfume && (
@@ -499,6 +501,7 @@ export function App() {
             onUpdateQty={handleUpdateQty}
             onRemoveItem={handleRemoveItem}
             onClearBag={handleClearBag}
+            onExploreCollections={handleExploreCollectionsFromBag}
           />
         </Suspense>
       )}
@@ -509,19 +512,19 @@ export function App() {
         toastOptions={{
           style: {
             borderRadius: '0px',
-            border: '1px solid rgba(139, 115, 85, 0.25)',
-            background: '#FCFAF8',
-            color: '#1A1918',
+            border: '1px solid rgba(140, 114, 84, 0.28)',
+            background: '#FAF4EE',
+            color: '#241A14',
             fontFamily: 'var(--font-sans)',
           },
           actionButtonStyle: {
             minHeight: '44px',
             padding: '0 14px',
-            fontSize: '12px',
-            letterSpacing: '0.14em',
+            fontSize: '11px',
+            letterSpacing: '0.18em',
             textTransform: 'uppercase',
-            backgroundColor: '#1A1918',
-            color: '#FCFAF8',
+            backgroundColor: '#241A14',
+            color: '#FAF6F0',
             borderRadius: '0px',
           },
         }}

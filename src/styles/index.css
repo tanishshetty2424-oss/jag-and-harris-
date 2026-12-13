@@ -3,47 +3,47 @@
 @tailwind utilities;
 
 /* ============================================================================
-   JAGS & HARIS HAUTE PARFUMERIE — LUMINA EDITORIAL DESIGN SYSTEM
+   JAG & HARRY'S HAUTE PARFUMERIE — LUMINA EDITORIAL DESIGN SYSTEM
    Porcelain Cream (#FCFAF8) -> Sunlit Studio (#FAF8F2 -> #EFEBE0)
    -> Warm Linen Archive (#F0EBE1) -> Charcoal Salon Footer (#1A1918)
    Typography: Cormorant Garamond (light display serif) + Plus Jakarta Sans (tracked micro-UI)
    ============================================================================ */
 
 :root {
-  --bg-page: #fcfaf8;
-  --bg-hero: #faf8f2;
-  --bg-archive: #f0ebe1;
-  --bg-header: rgba(252, 250, 248, 0.36);
-  --bg-surface: #fcfaf8;
-  --bg-elevated: #e8e4d8;
-  --bg-stage: #f0ebe1;
-  --bg-footer: #1a1918;
+  --bg-page: #faf4ee;
+  --bg-hero: #faf6f0;
+  --bg-archive: #ece4d8;
+  --bg-header: rgba(246, 240, 232, 0.78);
+  --bg-surface: #faf4ee;
+  --bg-elevated: #ece4d8;
+  --bg-stage: #ece4d8;
+  --bg-footer: #1c1510;
 
-  --ink-primary: #1a1918;
-  --ink-dark: #2c2a26;
-  --ink-secondary: #5a554c;
-  --ink-muted: #767066;
+  --ink-primary: #241a14;
+  --ink-dark: #2c221b;
+  --ink-secondary: #5d4f43;
+  --ink-muted: #7a6b5d;
 
-  --footer-ink: #f8f6f0;
-  --footer-muted: rgba(248, 246, 240, 0.62);
-  --footer-subtle: rgba(248, 246, 240, 0.42);
-  --footer-border: rgba(248, 246, 240, 0.12);
+  --footer-ink: #faf6f0;
+  --footer-muted: rgba(245, 239, 231, 0.68);
+  --footer-subtle: rgba(245, 239, 231, 0.46);
+  --footer-border: rgba(245, 239, 231, 0.14);
 
-  --border-hairline: rgba(26, 25, 24, 0.10);
-  --border-bronze: rgba(139, 115, 85, 0.22);
+  --border-hairline: rgba(36, 26, 20, 0.11);
+  --border-bronze: rgba(140, 114, 84, 0.24);
   --border-top-highlight: rgba(255, 255, 255, 0.78);
-  --border-strong: rgba(44, 42, 38, 0.32);
+  --border-strong: rgba(36, 26, 20, 0.34);
 
-  --accent: #1a1918;
-  --accent-hover: #2c2a26;
-  --accent-ink: #fcfaf8;
+  --accent: #241a14;
+  --accent-hover: #35271e;
+  --accent-ink: #faf6f0;
 
-  /* Lumina Signature Antique Bronze & Champagne Gold */
-  --gold-accent: #8b7355;
-  --gold-hairline: rgba(139, 115, 85, 0.32);
-  --gold-text: #8b7355;
-  --gold-hover: #c4a358;
-  --gold-tint: rgba(139, 115, 85, 0.08);
+  /* JAGS & HARIS Signature Warm Antique Bronze & Champagne Gold */
+  --gold-accent: #8c7254;
+  --gold-hairline: rgba(140, 114, 84, 0.34);
+  --gold-text: #8c7254;
+  --gold-hover: #c9ae82;
+  --gold-tint: rgba(140, 114, 84, 0.08);
 
   --photo-mat: #e8e4d8;
   --photo-inset: inset 0 0 0 1px rgba(26, 25, 24, 0.06);
@@ -175,6 +175,60 @@ textarea:focus-visible,
   border-color: var(--ink-primary);
 }
 
+/* Bespoke Haute-Parfumerie Lacquer + Sweeping Antique-Gold Glint CTA */
+.btn-boutique-luxe {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #211e1b 0%, #141210 100%);
+  color: #f6efe4;
+  border: 1px solid rgba(206, 174, 118, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.14),
+    inset 0 0 0 3px rgba(24, 21, 18, 0.9),
+    inset 0 0 0 4px rgba(206, 174, 118, 0.18),
+    0 18px 38px -16px rgba(26, 20, 14, 0.48);
+  transition:
+    transform 240ms var(--ease-out-expo),
+    border-color 260ms ease-out,
+    box-shadow 260ms ease-out,
+    background-color 240ms ease-out;
+}
+
+.btn-boutique-luxe::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(232, 204, 150, 0.24) 48%,
+    rgba(255, 246, 226, 0.42) 50%,
+    rgba(232, 204, 150, 0.18) 53%,
+    transparent 66%
+  );
+  transform: translateX(-115%);
+  transition: transform 760ms var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn-boutique-luxe:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(214, 180, 118, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.22),
+    inset 0 0 0 3px rgba(24, 21, 18, 0.9),
+    inset 0 0 0 4px rgba(214, 180, 118, 0.40),
+    0 24px 44px -14px rgba(26, 20, 14, 0.56);
+}
+
+.btn-boutique-luxe:hover:not(:disabled)::before {
+  transform: translateX(115%);
+}
+
+.btn-boutique-luxe:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
 .tab-underline {
   position: relative;
   cursor: pointer;
@@ -218,9 +272,11 @@ textarea:focus-visible,
   }
 }
 
-/* Exact Lumina Radial Studio Light Field for the 400vh Sticky 3D Stage */
+/* Warm Editorial Beige & Taupe Sunlit Chiaroscuro Backdrop (#EDE4D8 glow / #B89A7C tan / #241A14 edges) */
 .lumina-stage-bg {
-  background: radial-gradient(circle at 50% 0%, #ffffff 0%, #faf8f2 42%, #efebe0 100%);
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 45%, rgba(237, 228, 216, 0.34) 0%, rgba(184, 154, 124, 0.42) 44%, rgba(36, 26, 20, 0.94) 100%),
+    linear-gradient(128deg, #352920 0%, #6d5948 38%, #987e66 54%, #574537 76%, #241a14 100%);
 }
 
 /* Exact Lumina Subtle Paper / Film Grain Overlay */

@@ -6,21 +6,29 @@ import path from 'node:path';
 const root = process.cwd();
 const distDir = path.join(root, 'dist');
 const assetsDir = path.join(distDir, 'assets');
+const buildTag = Date.now().toString(36);
 
-fs.rmSync(distDir, { recursive: true, force: true });
+// Clean contents inside dist/ without deleting the dist/ directory handle itself
+// so any running localhost server serving dist/ continues serving fresh hashed builds seamlessly.
+if (fs.existsSync(distDir)) {
+  for (const entry of fs.readdirSync(distDir)) {
+    fs.rmSync(path.join(distDir, entry), { recursive: true, force: true });
+  }
+}
 fs.mkdirSync(assetsDir, { recursive: true });
 
-// 1. Copy public/ static assets (images + 3D PBR textures) into dist/
+// 1. Copy public/ static assets (images + 3D PBR textures + Cloudflare headers/redirects) into dist/
 const publicDir = path.join(root, 'public');
 if (fs.existsSync(publicDir)) {
   fs.cpSync(publicDir, distDir, { recursive: true });
 }
 
-// 2. Compile Tailwind CSS (cross-platform: works on both Windows and Linux CI / Cloudflare Pages)
+// 2. Compile Tailwind CSS with unique build-tagged filename (safe for immutable CDN & local browser cache)
 console.log('Compiling Tailwind CSS...');
 const twBin = process.platform === 'win32' ? 'tailwindcss.cmd' : 'tailwindcss';
+const twCssFilename = `styles-${buildTag}.css`;
 execSync(
-  `"${path.join(root, 'node_modules', '.bin', twBin)}" -i src/styles/index.css -o dist/assets/styles.css --minify`,
+  `"${path.join(root, 'node_modules', '.bin', twBin)}" -i src/styles/index.css -o "dist/assets/${twCssFilename}" --minify`,
   { stdio: 'inherit' }
 );
 
@@ -28,6 +36,7 @@ execSync(
 console.log('Bundling application with esbuild...');
 const result = await build({
   entryPoints: ['src/main.tsx'],
+  entryNames: '[name]-[hash]',
   bundle: true,
   minify: true,
   sourcemap: false,
@@ -49,7 +58,20 @@ const result = await build({
   metafile: true,
 });
 
-// 4. Write dist/index.html linking compiled Tailwind CSS + bundled fonts CSS + app ESM entry
+// Resolve exact content-hashed entry JS & CSS filenames from esbuild metafile
+let entryJs = '';
+let entryCss = '';
+for (const [file, info] of Object.entries(result.metafile.outputs)) {
+  const norm = file.replace(/\\/g, '/');
+  if (info.entryPoint === 'src/main.tsx' && norm.endsWith('.js')) {
+    entryJs = '/' + norm.replace(/^dist\//, '');
+  }
+  if (norm.startsWith('dist/assets/main-') && norm.endsWith('.css')) {
+    entryCss = '/' + norm.replace(/^dist\//, '');
+  }
+}
+
+// 4. Write dist/index.html referencing exact content-hashed assets (zero stale browser/CDN cache!)
 const html = `<!doctype html>
 <html lang="en">
   <head>
@@ -57,16 +79,16 @@ const html = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="JAGS & HARIS Haute Parfumerie. Discover Ayzor Turkish Oud, Qayra Adae Bloom, Rêve Blanc, Lueur Blanche, Secret d'Amour, and Velours Noir. Order now and get delivered today."
+      content="JAG &amp; HARRY'S Haute Parfumerie. Discover Ayzor Turkish Oud, Qayra Adae Bloom, R&ecirc;ve Blanc, Lueur Blanche, Secret d'Amour, and Velours Noir. Order now and get delivered today."
     />
-    <title>JAGS &amp; HARIS | Haute Parfumerie</title>
+    <title>JAG &amp; HARRY'S | Haute Parfumerie</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/assets/styles.css" />
-    <link rel="stylesheet" href="/assets/main.css" />
+    <link rel="stylesheet" href="/assets/${twCssFilename}" />
+    ${entryCss ? `<link rel="stylesheet" href="${entryCss}" />` : ''}
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/assets/main.js"></script>
+    <script type="module" src="${entryJs}"></script>
   </body>
 </html>
 `;
@@ -79,4 +101,4 @@ for (const [file, info] of Object.entries(result.metafile.outputs)) {
     console.log(`  ${file} — ${(info.bytes / 1024).toFixed(1)} KB`);
   }
 }
-console.log('Production build complete: dist/');
+console.log(`Production build complete: dist/ (entry: ${entryJs})`);

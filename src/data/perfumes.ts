@@ -38,6 +38,11 @@ export interface BottleShaderProfile {
   foilEdge: string;
 }
 
+export interface RawSpecimen {
+  label: string;
+  image: string;
+}
+
 export interface PerfumeProduct {
   id: string;
   name: string;
@@ -49,6 +54,15 @@ export interface PerfumeProduct {
   tagline: string;
   description: string;
   image: string;
+  boutiqueImage: string;
+  cutoutImage: string;
+  rawPalette: {
+    ribbonPrimary: string;
+    ribbonSecondary: string;
+    ribbonHighlight: string;
+    causticRgba: string;
+  };
+  rawSpecimens: [RawSpecimen, RawSpecimen, RawSpecimen];
   imageAlt: string;
   longevity: string;
   sillage: string;
@@ -88,6 +102,19 @@ export const PERFUMES: PerfumeProduct[] = [
     description:
       'Our flagship extrait opens with spiced Kashmiri saffron and crushed crimson rose before settling into rich aged Turkish oud, sacred incense resin, and warm smoked leather.',
     image: '/images/bottle-elixir.jpg',
+    boutiqueImage: '/images/boutique-ayzor.jpg',
+    cutoutImage: '/images/cutout-ayzor.png',
+    rawPalette: {
+      ribbonPrimary: '#7C0E18',
+      ribbonSecondary: '#C84C54',
+      ribbonHighlight: '#E79CA0',
+      causticRgba: 'rgba(156, 20, 32, 0.34)',
+    },
+    rawSpecimens: [
+      { label: 'Kashmiri Saffron', image: '/images/note-saffron.png' },
+      { label: 'Aged Turkish Oud', image: '/images/note-oud.png' },
+      { label: 'Olibanum Resin', image: '/images/note-resin.png' },
+    ],
     imageAlt:
       'AYZOR Turkish Oud in a satin-frosted crimson bottle with an 18k diamond-knurled gold cap',
     longevity: '12+ hours on skin',
@@ -138,19 +165,19 @@ export const PERFUMES: PerfumeProduct[] = [
       { ml: 15, label: '15 mL', price: 1199 },
     ],
     shader: {
-      targetColor: '#b51e0c',
-      illuminatedColor: '#dc3314',
-      darkColor: '#7e1006',
-      deepCore: '#460602',
-      warmBleed: '#d43c22',
-      capColor: '#c4a46a',
-      capRoughness: 0.14,
-      knurlRoughness: 0.28,
-      causticRgbaInner: 'rgba(188, 38, 18, 0.36)',
-      causticRgbaMid: 'rgba(164, 24, 10, 0.16)',
-      foilPrimary: '#d6b262',
-      foilHighlight: '#fae4a6',
-      foilEdge: '#2c1906',
+      targetColor: '#780b13',
+      illuminatedColor: '#bd1620',
+      darkColor: '#48050b',
+      deepCore: '#260306',
+      warmBleed: '#9c1922',
+      capColor: '#c4a064',
+      capRoughness: 0.17,
+      knurlRoughness: 0.46,
+      causticRgbaInner: 'rgba(148, 12, 22, 0.56)',
+      causticRgbaMid: 'rgba(98, 8, 15, 0.24)',
+      foilPrimary: '#ebd8b4',
+      foilHighlight: '#fff6e4',
+      foilEdge: '#36130e',
     },
   },
   {
@@ -165,6 +192,19 @@ export const PERFUMES: PerfumeProduct[] = [
     description:
       'Radiant and unapologetically graceful. Sun-warmed white peach and Italian bergamot melt into velvety Adae bloom petals, jasmine sambac, and a whisper of vanilla cashmere.',
     image: '/images/bottle-qayra.jpg',
+    boutiqueImage: '/images/boutique-qayra.jpg',
+    cutoutImage: '/images/cutout-qayra.png',
+    rawPalette: {
+      ribbonPrimary: '#8E253D',
+      ribbonSecondary: '#D47B8E',
+      ribbonHighlight: '#F0BAC4',
+      causticRgba: 'rgba(168, 42, 72, 0.30)',
+    },
+    rawSpecimens: [
+      { label: 'Adae Rose Bloom', image: '/images/note-rose.png' },
+      { label: 'White Peach Nectar', image: '/images/note-iris-blossom.png' },
+      { label: 'Vanilla Orchid', image: '/images/note-amber.png' },
+    ],
     imageAlt:
       'QAYRA Adae Bloom in a satin-frosted rose-garnet bottle with a brushed champagne-gold cap',
     longevity: '10 to 12 hours',
@@ -242,6 +282,19 @@ export const PERFUMES: PerfumeProduct[] = [
     description:
       'Composed to turn heads quietly the moment you enter a room. Luminous white pear and Florentine orris butter glide into spun ambrette seed, golden ambrox, and toasted sandalwood milk.',
     image: '/images/bottle-albatre.jpg',
+    boutiqueImage: '/images/boutique-reve.jpg',
+    cutoutImage: '/images/cutout-reve.png',
+    rawPalette: {
+      ribbonPrimary: '#A58656',
+      ribbonSecondary: '#D8C29E',
+      ribbonHighlight: '#EFE2CB',
+      causticRgba: 'rgba(182, 150, 96, 0.28)',
+    },
+    rawSpecimens: [
+      { label: 'Florentine Orris', image: '/images/note-iris-blossom.png' },
+      { label: 'Golden Ambrox', image: '/images/note-resin.png' },
+      { label: 'Sandalwood Milk', image: '/images/note-oud.png' },
+    ],
     imageAlt:
       'RÊVE BLANC Main Character in a satin-frosted champagne-ivory bottle with a polished silver cap',
     longevity: '9 to 11 hours',
@@ -319,6 +372,19 @@ export const PERFUMES: PerfumeProduct[] = [
     description:
       'Pure coastal clarity bottled for scorching afternoons and crisp mornings. Wild sea mist, Calabrian lemon, and frosted mint glide over aromatic lavender, blue sage, and clean white cedar.',
     image: '/images/bottle-lueur.jpg',
+    boutiqueImage: '/images/boutique-lueur.jpg',
+    cutoutImage: '/images/cutout-lueur.png',
+    rawPalette: {
+      ribbonPrimary: '#24586E',
+      ribbonSecondary: '#7EAAB8',
+      ribbonHighlight: '#C5DDE4',
+      causticRgba: 'rgba(38, 108, 138, 0.28)',
+    },
+    rawSpecimens: [
+      { label: 'Sea Salt Mist', image: '/images/note-sea-crystal.png' },
+      { label: 'Blue Coastal Sage', image: '/images/note-green-leaf.png' },
+      { label: 'White Cedar', image: '/images/note-oud.png' },
+    ],
     imageAlt:
       'LUEUR BLANCHE Cool Water in a satin-frosted oceanic slate-blue bottle with a brushed platinum cap',
     longevity: '8 to 10 hours',
@@ -396,6 +462,19 @@ export const PERFUMES: PerfumeProduct[] = [
     description:
       'A lush hidden garden after summer rain. Dewy green fig leaf and crisp orchard apple open onto wild honeysuckle, blackcurrant bud, and sensual mossy cedarwood.',
     image: '/images/bottle-sylve.jpg',
+    boutiqueImage: '/images/boutique-secret.jpg',
+    cutoutImage: '/images/cutout-secret.png',
+    rawPalette: {
+      ribbonPrimary: '#1D4D33',
+      ribbonSecondary: '#669B79',
+      ribbonHighlight: '#B4D6BE',
+      causticRgba: 'rgba(32, 92, 58, 0.28)',
+    },
+    rawSpecimens: [
+      { label: 'Green Fig Leaf', image: '/images/note-green-leaf.png' },
+      { label: 'Damask Rose', image: '/images/note-rose.png' },
+      { label: 'Sensual Amber', image: '/images/note-resin.png' },
+    ],
     imageAlt:
       "SECRET D'AMOUR Eden Secret in a satin-frosted emerald botanical bottle with a champagne-gold cap",
     longevity: '10 to 12 hours',
@@ -473,6 +552,19 @@ export const PERFUMES: PerfumeProduct[] = [
     description:
       'Decadent, dark, and irresistibly plush. Whipped toasted marshmallow and black cherry liqueur melt over roasted tonka bean, dark cacao, and velvety smoked vanilla.',
     image: '/images/bottle-velours.jpg',
+    boutiqueImage: '/images/boutique-velours.jpg',
+    cutoutImage: '/images/cutout-velours.png',
+    rawPalette: {
+      ribbonPrimary: '#521E30',
+      ribbonSecondary: '#A86274',
+      ribbonHighlight: '#DEB0BA',
+      causticRgba: 'rgba(116, 44, 66, 0.30)',
+    },
+    rawSpecimens: [
+      { label: 'Black Cherry', image: '/images/note-rose.png' },
+      { label: 'Roasted Tonka', image: '/images/note-amber.png' },
+      { label: 'Smoked Benzoin', image: '/images/note-oud.png' },
+    ],
     imageAlt:
       'VELOURS NOIR Marshmallow in a satin-frosted dark plum-amber bottle with a smoked bronze-gold cap',
     longevity: '12+ hours on skin',
@@ -547,9 +639,9 @@ export const DISCOVERY_COFFRET = {
   price: 2199,
   image: '/images/discovery-coffret.jpg',
   imageAlt:
-    'Open matte off-white linen presentation box holding JAGS & HARIS travel perfume sprays',
+    'Open matte off-white linen presentation box holding JAG & HARRY\'S travel perfume sprays',
   description:
-    'Live with all six JAGS & HARIS creations across morning light and late evenings before choosing your signature bottle. Order now and get delivered today.',
+    'Live with all six JAG & HARRY\'S creations across morning light and late evenings before choosing your signature bottle. Order now and get delivered today.',
 };
 
 export const COMPLIMENTARY_SAMPLES = [

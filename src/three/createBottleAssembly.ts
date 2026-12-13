@@ -228,19 +228,20 @@ export function createBottleAssembly(
   const sCtx = shadowCanvas.getContext('2d');
   if (sCtx) {
     sCtx.clearRect(0, 0, 512, 512);
-    // Soft directional diffused ambient shadow cast slightly back-left
-    const dirGrad = sCtx.createRadialGradient(225, 238, 42, 225, 238, 225);
-    dirGrad.addColorStop(0.0, 'rgba(18, 14, 14, 0.34)');
-    dirGrad.addColorStop(0.32, 'rgba(20, 16, 16, 0.16)');
-    dirGrad.addColorStop(0.65, 'rgba(24, 20, 20, 0.05)');
+    // Soft directional diffused ambient shadow cast slightly back-left from upper-right sunlight
+    const dirGrad = sCtx.createRadialGradient(222, 240, 40, 222, 240, 232);
+    dirGrad.addColorStop(0.0, 'rgba(14, 9, 7, 0.56)');
+    dirGrad.addColorStop(0.32, 'rgba(18, 12, 9, 0.28)');
+    dirGrad.addColorStop(0.65, 'rgba(20, 14, 10, 0.09)');
     dirGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
     sCtx.fillStyle = dirGrad;
     sCtx.fillRect(0, 0, 512, 512);
 
-    // Tight grounded contact occlusion directly under the resting glass ring
-    const aoGrad = sCtx.createRadialGradient(256, 256, 48, 256, 256, 118);
-    aoGrad.addColorStop(0.0, 'rgba(12, 8, 8, 0.42)');
-    aoGrad.addColorStop(0.65, 'rgba(16, 12, 12, 0.22)');
+    // Clear, crisp grounded contact occlusion directly under the resting glass foot
+    const aoGrad = sCtx.createRadialGradient(256, 256, 36, 256, 256, 134);
+    aoGrad.addColorStop(0.0, 'rgba(8, 5, 4, 0.88)');
+    aoGrad.addColorStop(0.55, 'rgba(12, 7, 5, 0.58)');
+    aoGrad.addColorStop(0.84, 'rgba(16, 10, 8, 0.20)');
     aoGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
     sCtx.fillStyle = aoGrad;
     sCtx.fillRect(0, 0, 512, 512);
@@ -248,21 +249,21 @@ export function createBottleAssembly(
   const shadowTex = new THREE.CanvasTexture(shadowCanvas);
   disposableTexs.push(shadowTex);
 
-  const shadowGeo = new THREE.PlaneGeometry(6.8, 6.8);
+  const shadowGeo = new THREE.PlaneGeometry(7.6, 10.4);
   const shadowMat = new THREE.MeshBasicMaterial({
     map: shadowTex,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.92,
     depthWrite: false,
   });
   const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
   shadowMesh.rotation.x = -Math.PI / 2;
-  shadowMesh.position.set(0, 0.002, 0);
+  shadowMesh.position.set(-0.08, 0.002, 0.14);
   stageGroup.add(shadowMesh);
   disposableGeos.push(shadowGeo);
   disposableMats.push(shadowMat);
 
-  // Soft colored caustic light refraction pool transmitted through thick frosted base onto plinth
+  // Soft colored caustic light refraction pool transmitted through thick frosted base onto rugged stone
   const causticCanvas = document.createElement('canvas');
   causticCanvas.width = 512;
   causticCanvas.height = 512;
@@ -273,27 +274,27 @@ export function createBottleAssembly(
   const updateCaustic = (innerRgba: string, midRgba: string, isDark: boolean) => {
     if (!cCtx) return;
     cCtx.clearRect(0, 0, 512, 512);
-    const grad = cCtx.createRadialGradient(256, 265, 20, 256, 265, 220);
+    const grad = cCtx.createRadialGradient(256, 268, 16, 256, 268, 224);
     grad.addColorStop(0.0, innerRgba);
-    grad.addColorStop(0.38, midRgba);
-    grad.addColorStop(0.75, 'rgba(0, 0, 0, 0.0)');
+    grad.addColorStop(0.45, midRgba);
+    grad.addColorStop(0.80, 'rgba(0, 0, 0, 0.0)');
     grad.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
     cCtx.fillStyle = grad;
     cCtx.fillRect(0, 0, 512, 512);
     causticTex.needsUpdate = true;
-    causticMat.opacity = isDark ? 0.72 : 0.85;
+    causticMat.opacity = isDark ? 0.72 : 0.92;
   };
 
-  const causticGeo = new THREE.PlaneGeometry(6.2, 6.2);
+  const causticGeo = new THREE.PlaneGeometry(6.8, 9.2);
   const causticMat = new THREE.MeshBasicMaterial({
     map: causticTex,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.92,
     depthWrite: false,
   });
   const causticMesh = new THREE.Mesh(causticGeo, causticMat);
   causticMesh.rotation.x = -Math.PI / 2;
-  causticMesh.position.set(0.08, 0.004, 0.25);
+  causticMesh.position.set(0.24, 0.004, 1.35);
   stageGroup.add(causticMesh);
   disposableGeos.push(causticGeo);
   disposableMats.push(causticMat);
@@ -353,17 +354,18 @@ export function createBottleAssembly(
     uDarkColor: { value: new THREE.Color(s.darkColor) },
     uDeepCore: { value: new THREE.Color(s.deepCore) },
     uWarmBleed: { value: new THREE.Color(s.warmBleed) },
-    uFrostedGlass: { value: new THREE.Color('#dad6d3') },
-    uFrostedEdge: { value: new THREE.Color('#b6b2af') },
-    uFrostedTop: { value: new THREE.Color('#eae6e3') },
+    uFrostedGlass: { value: new THREE.Color('#cab9ac') },
+    uFrostedEdge: { value: new THREE.Color('#9f8d80') },
+    uFrostedTop: { value: new THREE.Color('#d7c7ba') },
     uFrostGrainMap: { value: textures.frostRoughness },
-    uKeyDir: { value: new THREE.Vector3(-0.55, 0.58, 0.62).normalize() },
-    uFillDir: { value: new THREE.Vector3(0.72, 0.35, 0.58).normalize() },
+    uKeyDir: { value: new THREE.Vector3(0.56, 0.62, 0.56).normalize() },
+    uFillDir: { value: new THREE.Vector3(-0.68, 0.34, 0.62).normalize() },
     uBackDir: { value: new THREE.Vector3(0.0, 0.25, -1.0).normalize() },
     uCameraPos: { value: cameraPosition.clone() },
     uSloshX: { value: 0.0 },
     uSloshZ: { value: 0.0 },
     uIsDarkTheme: { value: 0.0 },
+    uHoverGlow: { value: 0.0 },
   };
 
   const bottleOpticalMat = new THREE.ShaderMaterial({
@@ -402,6 +404,7 @@ export function createBottleAssembly(
       uniform float uSloshX;
       uniform float uSloshZ;
       uniform float uIsDarkTheme;
+      uniform float uHoverGlow;
 
       varying vec3 vWorldPos;
       varying vec3 vLocalPos;
@@ -409,7 +412,6 @@ export function createBottleAssembly(
       varying vec3 vLocalNormal;
       varying vec2 vUv;
 
-      // Subtle acid-etched micro-crystal hash for genuine tactile frosted glass grain
       float hash21(vec2 p) {
         p = fract(p * vec2(234.34, 435.345));
         p += dot(p, p + 34.23);
@@ -424,130 +426,136 @@ export function createBottleAssembly(
         vec3 horizN = normalize(vec3(N.x, 0.0, N.z) + vec3(0.0001));
         vec3 horizV = normalize(vec3(V.x, 0.0, V.z) + vec3(0.0001));
         float cylFacing = clamp(abs(dot(horizN, horizV)), 0.0, 1.0);
-        float edgeFactor = 1.0 - cylFacing; // 0 center -> 1 outer frosted glass edge
-        float fresnel = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 2.4);
+        float edgeFactor = 1.0 - cylFacing;
+        float fresnel = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 2.5);
 
         float y = vLocalPos.y;
         float rLocal = length(vLocalPos.xz);
 
-        // Tactile acid-etched sandblast grain (multi-frequency isotropic noise)
-        float texGrain = texture2D(uFrostGrainMap, vec2(vUv.x * 10.0, y * 1.4)).r;
-        float microCrystal = hash21(floor(vec2(vUv.x * 480.0, y * 115.0)));
-        float frostNoise = (texGrain - 0.5) * 0.045 + (microCrystal - 0.5) * 0.018;
+        // Fine acid-etched sandblast frost micro-grain
+        float texGrain = texture2D(uFrostGrainMap, vec2(vUv.x * 11.0, y * 1.5)).r;
+        float microCrystal = hash21(floor(vec2(vUv.x * 520.0, y * 124.0)));
+        float frostNoise = (texGrain - 0.5) * 0.036 + (microCrystal - 0.5) * 0.015;
 
         // ---------------------------------------------------------------------
-        // A. LUMINOUS VOLUMETRIC BEER-LAMBERT LIQUID COLOR
+        // A. LUMINOUS VELVETY RUBY-BURGUNDY VOLUMETRIC LIQUID (ZERO MURKY BLACK TOP!)
         // ---------------------------------------------------------------------
-        float opticalDepth = 2.0 * pow(cylFacing, 0.68);
-        float depthT = smoothstep(0.16, 1.85, opticalDepth);
+        float opticalDepth = 2.0 * pow(cylFacing, 0.70);
+        float depthT = smoothstep(0.14, 1.85, opticalDepth);
 
-        vec3 liquidCol = mix(uIlluminatedColor, uTargetColor, depthT * 0.85);
-        liquidCol = mix(liquidCol, uDarkColor, pow(depthT, 2.0) * 0.30);
-        // Warm sunlit backlit translucency right through the scarlet core (matches reference window light!)
-        float centerBackGlow = pow(cylFacing, 1.8) * smoothstep(0.85, 3.4, y) * smoothstep(6.0, 3.0, y);
-        liquidCol += uIlluminatedColor * centerBackGlow * 0.36;
-        // Subtle darker vertical shadow near inner perimeter where light bends away
-        liquidCol = mix(liquidCol, uDeepCore, smoothstep(0.45, 0.80, edgeFactor) * 0.22);
+        // Rich velvety burgundy core with glowing luminous ruby translucency throughout the full height
+        vec3 liquidCol = mix(uIlluminatedColor, uTargetColor, depthT * 0.64);
+        liquidCol = mix(liquidCol, uDarkColor, smoothstep(0.46, 0.92, edgeFactor) * 0.36);
 
-        // Soft diffused dip-tube silhouette softly visible off-center inside the frosted liquid
-        float tubeAngle = dot(normalize(vLocalPos.xz + vec2(0.0001)), normalize(vec2(0.18, 0.98)));
-        float tubeMask = smoothstep(0.996, 0.9992, tubeAngle) * smoothstep(1.2, 2.0, y) * smoothstep(5.9, 5.4, y);
-        liquidCol = mix(liquidCol, liquidCol * 0.86 + vec3(0.06, 0.02, 0.01), tubeMask * 0.25);
+        // Luminous backlit studio glow right through the burgundy heart (matches bright wall glow behind bottle!)
+        float centerBackGlow = pow(cylFacing, 1.65) * smoothstep(0.45, 2.7, y) * smoothstep(6.2, 2.2, y);
+        liquidCol += uIlluminatedColor * centerBackGlow * (0.64 + 0.32 * uHoverGlow);
+
+        // Subtle shadowed glass refraction along outer inner rim (deep rich wine, never black mud)
+        liquidCol = mix(liquidCol, uDeepCore, smoothstep(0.64, 0.92, edgeFactor) * 0.28);
+
+        // Subtle sunlit right-side internal liquid warmth catching diagonal upper-right window light
+        float rightWarmth = smoothstep(-0.15, 0.85, N.x) * smoothstep(1.0, 5.8, y);
+        liquidCol += uIlluminatedColor * rightWarmth * 0.14;
+
+        // Barely perceptible diffused internal dip-tube trace
+        float tubeAngle = dot(normalize(vLocalPos.xz + vec2(0.0001)), normalize(vec2(0.16, 0.98)));
+        float tubeMask = smoothstep(0.9965, 0.9993, tubeAngle) * smoothstep(1.1, 2.0, y) * smoothstep(6.0, 5.4, y);
+        liquidCol = mix(liquidCol, liquidCol * 0.91 + vec3(0.04, 0.015, 0.01), tubeMask * 0.16);
 
         // ---------------------------------------------------------------------
-        // B. FROSTED MILKY GLASS BASE & STUDIO AMBIENT TONE
+        // B. LUMINOUS WARM CHAMPAGNE-BEIGE FROSTED BOROSILICATE GLASS BASE
         // ---------------------------------------------------------------------
-        // Calibrated frosted satin glass color (luminous cool milky grey-white)
-        vec3 baseFrost = mix(uFrostedGlass, uFrostedGlass * 0.82, uIsDarkTheme * 0.65);
-        vec3 sideFrost = mix(uFrostedEdge, uFrostedEdge * 0.68, uIsDarkTheme * 0.65);
-        vec3 topFrost  = mix(uFrostedTop,  uFrostedTop  * 0.84, uIsDarkTheme * 0.60);
+        vec3 baseFrost = mix(uFrostedGlass, uFrostedGlass * 0.92, uIsDarkTheme * 0.36);
+        vec3 sideFrost = mix(uFrostedEdge, uFrostedEdge * 0.88, uIsDarkTheme * 0.36);
+        vec3 topFrost  = mix(uFrostedTop,  uFrostedTop  * 0.94, uIsDarkTheme * 0.32);
 
-        // Soft vertical satin lighting across the frosted cylinder (broad studio softboxes!)
         float keyWrap = clamp(dot(N, uKeyDir) * 0.5 + 0.5, 0.0, 1.0);
         float fillWrap = clamp(dot(N, uFillDir) * 0.5 + 0.5, 0.0, 1.0);
-        float satinLight = 0.76 + 0.22 * pow(keyWrap, 1.2) + 0.14 * pow(fillWrap, 1.5);
+        // Sculpted directional studio falloff from upper-right sunlight down into soft warm shade on left
+        float satinLight = 0.64 + 0.38 * pow(keyWrap, 1.35) + 0.08 * pow(fillWrap, 1.5);
 
-        vec3 frostedWallCol = mix(baseFrost, sideFrost, smoothstep(0.32, 0.95, edgeFactor)) * satinLight;
-
-        // ---------------------------------------------------------------------
-        // C. VISIBLE 3D GLASS WALL THICKNESS ON LEFT & RIGHT EDGES
-        //    (Exactly reproduces the ~13% frosted milky margins in bottle_crop_real.png!)
-        // ---------------------------------------------------------------------
-        float wallMask = smoothstep(0.56, 0.93, edgeFactor);
-        vec3 bodyCol = mix(liquidCol, mix(frostedWallCol, uWarmBleed * 0.72 + frostedWallCol * 0.48, 0.30), wallMask * 0.84);
+        vec3 frostedWallCol = mix(baseFrost, sideFrost, smoothstep(0.30, 0.94, edgeFactor)) * satinLight;
 
         // ---------------------------------------------------------------------
-        // D. DEEP PARABOLIC U-BOWL LIQUID BOTTOM & THICK FROSTED GLASS BASE
-        //    (Measured from bottle_measured_grid.png: graceful deep rounded U-bowl!)
+        // C. AUTHENTIC TRANSLUCENT FROSTED GLASS SIDE MARGINS (~11% LUMINOUS EDGES!)
         // ---------------------------------------------------------------------
-        float uBowlY = 0.78 + 1.75 * pow(edgeFactor, 1.65);
-        float liquidBottomMask = smoothstep(uBowlY - 0.50, uBowlY + 0.45, y);
+        float wallMask = smoothstep(0.56, 0.94, edgeFactor);
+        vec3 tintedWall = mix(frostedWallCol, uWarmBleed * 0.52 + frostedWallCol * 0.56, 0.38);
+        vec3 bodyCol = mix(liquidCol, tintedWall, wallMask * 0.72);
 
-        // Base frosted glass color with warm scarlet subsurface glow bleeding downward from U-bowl
-        float baseProximity = smoothstep(uBowlY - 1.0, uBowlY + 0.18, y);
-        vec3 thickBaseCol = mix(frostedWallCol, mix(frostedWallCol, uWarmBleed, 0.42), baseProximity * 0.62);
+        // ---------------------------------------------------------------------
+        // D. GRACEFUL U-BOWL LIQUID BASE & TRANSLUCENT SUNLIT FROSTED GLASS HEEL
+        // ---------------------------------------------------------------------
+        float uBowlY = 0.58 + 1.48 * pow(edgeFactor, 1.72);
+        float liquidBottomMask = smoothstep(uBowlY - 0.54, uBowlY + 0.52, y);
 
-        // AUTHENTIC BOTTOM RIM TOTAL INTERNAL REFLECTION GLOW (look at bottom of bottle_crop_real.png!)
-        float bottomRimGlow = smoothstep(0.30, 0.02, y) * (0.48 + 0.52 * cylFacing);
-        thickBaseCol = mix(thickBaseCol, mix(uWarmBleed, uIlluminatedColor, 0.45), bottomRimGlow * 0.56);
+        // Translucent frosted glass base catching warm stone light bounce + ruby subsurface bleed
+        float baseProximity = smoothstep(uBowlY - 0.92, uBowlY + 0.25, y);
+        vec3 thickBaseCol = mix(frostedWallCol * 0.96, mix(frostedWallCol * 0.72, uWarmBleed, 0.48), baseProximity * 0.72);
 
-        // Subtle darkened resting edge occlusion at y = 0.00 -> 0.08
-        float heelContact = smoothstep(0.0, 0.10, y);
-        thickBaseCol *= (0.88 + 0.12 * heelContact);
+        // Warm sunlit travertine rock bounce along lower frosted heel + ruby internal refraction
+        float stoneBounce = smoothstep(0.45, 0.04, y) * (0.45 + 0.55 * cylFacing);
+        thickBaseCol = mix(thickBaseCol, mix(vec3(0.86, 0.78, 0.70), uWarmBleed, 0.38), stoneBounce * 0.48);
 
-        // Concave bottom punt optical depth (when user tilts bottle upward to view underneath!)
+        // Grounded crisp resting contact rim shadow where glass touches rugged stone (y = 0.00 -> 0.10)
+        float heelContact = smoothstep(0.0, 0.11, y);
+        thickBaseCol *= (0.70 + 0.30 * heelContact);
+
         if (vLocalNormal.y < -0.45) {
           float puntRing = smoothstep(0.45, 1.45, rLocal) * smoothstep(1.95, 1.55, rLocal);
           float puntCenterRed = smoothstep(1.15, 0.15, rLocal);
-          thickBaseCol = mix(uFrostedGlass * 0.92, uTargetColor * 0.85, puntCenterRed * 0.72);
-          thickBaseCol = mix(thickBaseCol, uFrostedTop * 0.98, puntRing * 0.48);
+          thickBaseCol = mix(uFrostedGlass * 0.86, uTargetColor * 0.85, puntCenterRed * 0.74);
+          thickBaseCol = mix(thickBaseCol, uFrostedTop * 0.94, puntRing * 0.42);
         }
 
         vec3 col = mix(thickBaseCol, bodyCol, liquidBottomMask);
 
         // ---------------------------------------------------------------------
-        // E. TOP FROSTED EMPTY AIRSPACE BAND & CAPILLARY LEVEL MENISCUS
-        //    (Measured from bottle_measured_grid.png: meniscus at y=5.82, shoulder to y=6.96!)
+        // E. TRANSLUCENT SUNLIT FROSTED SHOULDER & SOFT FEATHERED MENISCUS
         // ---------------------------------------------------------------------
         float sloshOffset = vLocalPos.x * uSloshX + vLocalPos.z * uSloshZ;
-        float capillaryLift = 0.16 * pow(edgeFactor, 2.2);
-        float meniscusY = 5.82 + sloshOffset + capillaryLift;
+        float capillaryLift = 0.11 * pow(edgeFactor, 2.1);
+        float meniscusY = 6.18 + sloshOffset + capillaryLift;
 
-        float aboveLiquidMask = smoothstep(meniscusY - 0.18, meniscusY + 0.20, y);
+        float aboveLiquidMask = smoothstep(meniscusY - 0.44, meniscusY + 0.32, y);
 
-        // Narrow central blurred red pump stem reflection inside crisp milky frosted top airspace!
-        float stemWidth = exp(-pow(edgeFactor * 9.5, 2.0));
-        float stemHeight = smoothstep(6.92, 6.20, y) * smoothstep(5.65, 5.95, y);
-        vec3 airspaceCol = mix(frostedWallCol, topFrost * satinLight, smoothstep(5.85, 6.85, y));
-        airspaceCol = mix(airspaceCol, mix(uIlluminatedColor, uWarmBleed, 0.35), stemWidth * stemHeight * 0.52);
-        // Subtle underside shadow of the mirror-gold collar on the flat shoulder deck
-        float collarShadow = smoothstep(1.75, 1.24, rLocal) * smoothstep(6.75, 6.95, y);
-        airspaceCol *= (1.0 - collarShadow * 0.30);
+        // Translucent frosted shoulder glowing softly with ruby bounce below & warm window light above
+        float shoulderBleed = smoothstep(6.92, meniscusY - 0.12, y);
+        vec3 airspaceCol = mix(frostedWallCol * 0.94, topFrost * satinLight * 0.96, smoothstep(6.14, 6.88, y));
+        airspaceCol = mix(airspaceCol, mix(airspaceCol, uWarmBleed * 0.72 + vec3(0.18, 0.07, 0.05), 0.46), shoulderBleed * 0.60);
 
-        float meniscusHighlight = exp(-pow((y - meniscusY) * 9.0, 2.0)) * (1.0 - wallMask * 0.5);
-        vec3 meniscusTint = mix(uIlluminatedColor * 1.15, topFrost, 0.38);
+        // Soft diffused underside shadow of the antique-gold collar on flat top shoulder deck
+        float collarShadow = smoothstep(1.82, 1.24, rLocal) * smoothstep(6.70, 6.95, y);
+        airspaceCol *= (1.0 - collarShadow * 0.42);
+
+        float meniscusHighlight = exp(-pow((y - meniscusY) * 5.8, 2.0)) * (1.0 - wallMask * 0.55);
+        vec3 meniscusTint = mix(uWarmBleed * 1.0, topFrost * 0.92, 0.38);
 
         col = mix(col, airspaceCol, aboveLiquidMask);
-        col = mix(col, meniscusTint, meniscusHighlight * 0.22);
+        col = mix(col, meniscusTint, meniscusHighlight * 0.15);
 
         // ---------------------------------------------------------------------
-        // F. BROAD ACID-ETCHED SATIN STUDIO HIGHLIGHTS (ZERO GLOSSY PLASTIC DOTS!)
+        // F. PHOTOREALISTIC SUNLIT STUDIO SPECULAR RIBBONS & WARM RIM LIGHT
         // ---------------------------------------------------------------------
-        // Crisp architectural shoulder bevel catches soft overhead skylight
-        float shoulderBevelLight = smoothstep(6.58, 6.92, y) * smoothstep(6.96, 6.86, y) * (0.4 + 0.6 * keyWrap);
-        col += vec3(0.14, 0.135, 0.13) * shoulderBevelLight;
+        // Luminous sunlit highlight curving over the right frosted shoulder bevel (matches upper-right sun!)
+        float rightShoulderBias = smoothstep(-0.20, 0.88, N.x * 0.9 + 0.15);
+        float shoulderBevelLight = smoothstep(6.50, 6.90, y) * smoothstep(6.96, 6.82, y) * (0.28 + 0.72 * rightShoulderBias);
+        col += vec3(0.24, 0.205, 0.17) * shoulderBevelLight;
 
-        // Broad vertical satin softbox ribbon on left & right cylinder shoulders (roughness ~0.48)
+        // Crisp-yet-satin vertical window reflection ribbon running down the right frosted cylinder curve
         vec3 H1 = normalize(uKeyDir + V);
         vec3 H2 = normalize(uFillDir + V);
-        float satinRibbon1 = pow(max(dot(N, H1), 0.0), 7.5) * 0.13;
-        float satinRibbon2 = pow(max(dot(N, H2), 0.0), 9.0) * 0.08;
-        col += vec3(1.0, 0.98, 0.96) * (satinRibbon1 + satinRibbon2);
+        float satinRibbon1 = pow(max(dot(N, H1), 0.0), 12.0) * (0.19 + 0.10 * uHoverGlow);
+        float satinRibbon2 = pow(max(dot(N, H2), 0.0), 14.0) * 0.08;
+        col += vec3(1.0, 0.94, 0.86) * satinRibbon1 + vec3(0.92, 0.86, 0.80) * satinRibbon2;
 
-        // Subtle cool Fresnel silhouette edge so frosted bottle separates cleanly on dark AND light backgrounds
-        col += mix(vec3(0.08), vec3(0.16), uIsDarkTheme) * fresnel * (0.45 + 0.55 * smoothstep(0.0, 6.8, y));
+        // Warm golden-cream rim light hugging the right silhouette & upper edge
+        float rightRimBias = smoothstep(-0.25, 0.85, N.x * 0.85 + N.y * 0.35);
+        vec3 warmRimColor = vec3(0.98, 0.90, 0.78);
+        col += warmRimColor * fresnel * (0.14 + 0.26 * rightRimBias + 0.22 * uHoverGlow) * (0.55 + 0.45 * smoothstep(0.0, 6.8, y));
 
-        // Apply tactile acid-etched micro-sandblast frost grain
+        // Tactile acid-etched frost micro-grain
         col += vec3(frostNoise);
 
         gl_FragColor = vec4(col, 1.0);
@@ -560,7 +568,7 @@ export function createBottleAssembly(
   bottleGroup.add(bottleMesh);
   disposableMats.push(bottleOpticalMat);
 
-  // Thin outer micro-frosted Fresnel rim accent (zero sharp plastic dots, purely velvety rim depth)
+  // Subtle warm champagne-cream outer rim sheen (intensifies gently on bottle hover)
   const outerRimGeo = new THREE.LatheGeometry(bottlePoints, 192);
   outerRimGeo.scale(1.0015, 1.0005, 1.0015);
   disposableGeos.push(outerRimGeo);
@@ -568,6 +576,7 @@ export function createBottleAssembly(
   const outerRimUniforms: Record<string, THREE.IUniform> = {
     uCameraPos: { value: cameraPosition.clone() },
     uIsDarkTheme: { value: 0.0 },
+    uHoverGlow: { value: 0.0 },
   };
   const outerRimMat = new THREE.ShaderMaterial({
     uniforms: outerRimUniforms,
@@ -586,14 +595,15 @@ export function createBottleAssembly(
     fragmentShader: `
       uniform vec3 uCameraPos;
       uniform float uIsDarkTheme;
+      uniform float uHoverGlow;
       varying vec3 vWorldPos;
       varying vec3 vWorldNormal;
       void main() {
         vec3 N = normalize(vWorldNormal);
         vec3 V = normalize(uCameraPos - vWorldPos);
-        float rim = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.4);
-        vec3 rimCol = mix(vec3(0.95, 0.94, 0.93), vec3(0.85, 0.83, 0.82), uIsDarkTheme);
-        gl_FragColor = vec4(rimCol, rim * mix(0.28, 0.36, uIsDarkTheme));
+        float rim = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 3.2);
+        vec3 rimCol = mix(vec3(0.95, 0.89, 0.80), vec3(0.96, 0.87, 0.74), uIsDarkTheme);
+        gl_FragColor = vec4(rimCol, rim * (mix(0.20, 0.28, uIsDarkTheme) + 0.22 * uHoverGlow));
       }
     `,
   });
@@ -603,8 +613,7 @@ export function createBottleAssembly(
   disposableMats.push(outerRimMat);
 
   // ---------------------------------------------------------------------------
-  // 3. CRISP HOT-STAMPED METALLIC GOLD FOIL DECAL
-  //    Spans y = 0.05 -> 6.60 so EUPHORIA sits high near meniscus & Elixir De Parfum sits on frosted base!
+  // 3. CRISP HOT-STAMPED CHAMPAGNE-GOLD FOIL DECAL
   // ---------------------------------------------------------------------------
   const arcAngle = Math.PI * 0.72;
   const labelGeo = new THREE.CylinderGeometry(
@@ -621,13 +630,13 @@ export function createBottleAssembly(
 
   const labelMat = new THREE.MeshStandardMaterial({
     map: textures.initialLabel,
-    emissive: new THREE.Color(0x523c16),
+    emissive: new THREE.Color(0x523f24),
     emissiveMap: textures.initialLabel,
-    emissiveIntensity: 0.58,
+    emissiveIntensity: 0.48,
     transparent: true,
-    roughness: 0.24,
-    metalness: 0.54,
-    envMapIntensity: 1.45,
+    roughness: 0.28,
+    metalness: 0.46,
+    envMapIntensity: 1.25,
     depthWrite: false,
   });
   const labelMesh = new THREE.Mesh(labelGeo, labelMat);
@@ -637,32 +646,32 @@ export function createBottleAssembly(
   disposableMats.push(labelMat);
 
   // ---------------------------------------------------------------------------
-  // 4. PRECISION CNC-MACHINED THREE-PART METALLIC CAP + REMOVABLE ATOMIZER HEAD!
-  //    Collar r=1.24 (y=6.96->7.89) fixed to bottle neck | Inner Atomizer Nozzle
-  //    Knurl Over-Cap r=1.53 (y=7.89->9.63) + Crown r=1.19 (y=9.63->10.05) inside capLiftGroup!
+  // 4. REFINED ANTIQUE-GOLD CAP & SHORTER PROPORTIONED NECK COLLAR
+  //    Collar r=1.24 (y=6.96->7.56, compact & balanced!) | Inner Atomizer Nozzle
+  //    Fine Woven-Mesh Over-Cap r=1.545 (y=7.56->9.18) + Crown r=1.22 (y=9.18->9.52)
   // ---------------------------------------------------------------------------
   const capLiftGroup = new THREE.Group();
   bottleGroup.add(capLiftGroup);
 
   const capSmoothMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(s.capColor),
-    metalness: 1.0,
+    metalness: 0.96,
     roughness: s.capRoughness,
-    envMapIntensity: 1.85,
+    envMapIntensity: 1.48,
   });
   disposableMats.push(capSmoothMat);
 
-  // 4A. Fixed Lower Mirror-Gold Collar with subtle CNC chamfers + stepped inner atomizer neck
+  // 4A. Shorter, Better-Proportioned Antique-Gold Collar + Stepped Inner Atomizer Neck
   const collarPoints = [
     new THREE.Vector2(1.18, 6.96),
     new THREE.Vector2(1.23, 6.965),
     new THREE.Vector2(1.24, 6.985),
-    new THREE.Vector2(1.24, 7.87),
-    new THREE.Vector2(1.23, 7.89),
-    new THREE.Vector2(1.06, 7.89),
-    new THREE.Vector2(1.06, 7.98),
-    new THREE.Vector2(0.72, 7.98),
-    new THREE.Vector2(0.72, 8.12),
+    new THREE.Vector2(1.24, 7.54),
+    new THREE.Vector2(1.225, 7.56),
+    new THREE.Vector2(1.06, 7.56),
+    new THREE.Vector2(1.06, 7.64),
+    new THREE.Vector2(0.72, 7.64),
+    new THREE.Vector2(0.72, 7.76),
   ];
   const collarGeo = new THREE.LatheGeometry(collarPoints, 128);
   collarGeo.computeVertexNormals();
@@ -672,12 +681,12 @@ export function createBottleAssembly(
 
   // 4A-bis. Precision Brushed-Gold Inner Perfume Atomizer Spray Head (revealed when cap lifts!)
   const atomizerPoints = [
-    new THREE.Vector2(0.64, 8.12),
-    new THREE.Vector2(0.68, 8.14),
-    new THREE.Vector2(0.68, 8.84),
-    new THREE.Vector2(0.64, 8.88),
-    new THREE.Vector2(0.56, 8.89),
-    new THREE.Vector2(0.0, 8.89),
+    new THREE.Vector2(0.64, 7.76),
+    new THREE.Vector2(0.68, 7.78),
+    new THREE.Vector2(0.68, 8.44),
+    new THREE.Vector2(0.64, 8.48),
+    new THREE.Vector2(0.56, 8.49),
+    new THREE.Vector2(0.0, 8.49),
   ];
   const atomizerGeo = new THREE.LatheGeometry(atomizerPoints, 96);
   atomizerGeo.computeVertexNormals();
@@ -686,7 +695,7 @@ export function createBottleAssembly(
   disposableGeos.push(atomizerGeo);
 
   // Subtle recessed dark-bronze spray mist orifice on the front of the atomizer nozzle
-  const orificeRingGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.06, 32);
+  const orificeRingGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.06, 32);
   const orificeMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#231d17'),
     metalness: 0.72,
@@ -694,24 +703,22 @@ export function createBottleAssembly(
   });
   const orificeMesh = new THREE.Mesh(orificeRingGeo, orificeMat);
   orificeMesh.rotation.x = Math.PI / 2;
-  orificeMesh.position.set(0, 8.54, 0.665);
+  orificeMesh.position.set(0, 8.14, 0.665);
   bottleGroup.add(orificeMesh);
   disposableGeos.push(orificeRingGeo);
   disposableMats.push(orificeMat);
 
-  // 4B. Removable Overhanging Knurled Cap Core (machined underside recess + top shoulder deck)
+  // 4B. Sleek Overhanging Antique-Gold Woven Cap Core (flush micro-bevel lips — zero chunky smooth bands!)
   const bandCorePoints = [
-    new THREE.Vector2(0.84, 7.92),
-    new THREE.Vector2(1.22, 7.89),
-    new THREE.Vector2(1.50, 7.89),
-    new THREE.Vector2(1.53, 7.925), // crisp 45-deg bottom chamfer
-    new THREE.Vector2(1.53, 7.94),
-    new THREE.Vector2(1.50, 7.94),
-    new THREE.Vector2(1.50, 9.58),
-    new THREE.Vector2(1.53, 9.58),
-    new THREE.Vector2(1.53, 9.595), // crisp 45-deg top chamfer
-    new THREE.Vector2(1.50, 9.63),
-    new THREE.Vector2(1.18, 9.63),
+    new THREE.Vector2(0.84, 7.58),
+    new THREE.Vector2(1.20, 7.55),
+    new THREE.Vector2(1.46, 7.55),
+    new THREE.Vector2(1.485, 7.575),
+    new THREE.Vector2(1.465, 7.59),
+    new THREE.Vector2(1.465, 9.20),
+    new THREE.Vector2(1.485, 9.215),
+    new THREE.Vector2(1.46, 9.24),
+    new THREE.Vector2(1.18, 9.24),
   ];
   const bandCoreGeo = new THREE.LatheGeometry(bandCorePoints, 128);
   bandCoreGeo.computeVertexNormals();
@@ -719,31 +726,138 @@ export function createBottleAssembly(
   capLiftGroup.add(bandCoreMesh);
   disposableGeos.push(bandCoreGeo);
 
-  // 4C. Precision 128-Diamond Swiss Knurled Outer Cylinder Band
-  const knurlGeo = new THREE.CylinderGeometry(1.532, 1.532, 1.66, 192, 1, true);
+  // 4C. Tactile Fine Woven Antique-Gold Mesh Cylinder Band (warm brushed gold — ZERO dark mirror bars!)
+  const meshSize = 512;
+  const weaveAlbedoCanvas = document.createElement('canvas');
+  weaveAlbedoCanvas.width = meshSize;
+  weaveAlbedoCanvas.height = meshSize;
+  const wCtx = weaveAlbedoCanvas.getContext('2d');
+
+  const weaveBumpCanvas = document.createElement('canvas');
+  weaveBumpCanvas.width = meshSize;
+  weaveBumpCanvas.height = meshSize;
+  const bCtx = weaveBumpCanvas.getContext('2d');
+
+  const weaveRoughCanvas = document.createElement('canvas');
+  weaveRoughCanvas.width = meshSize;
+  weaveRoughCanvas.height = meshSize;
+  const rCtx = weaveRoughCanvas.getContext('2d');
+
+  if (wCtx && bCtx && rCtx) {
+    const cells = 18;
+    const step = meshSize / cells;
+    // Rich antique bronze-tinted recessed weave valleys for crisp sculptural 3D texture
+    wCtx.fillStyle = '#4e4842';
+    wCtx.fillRect(0, 0, meshSize, meshSize);
+    bCtx.fillStyle = '#1a1a1a';
+    bCtx.fillRect(0, 0, meshSize, meshSize);
+    rCtx.fillStyle = '#d0d0d0';
+    rCtx.fillRect(0, 0, meshSize, meshSize);
+
+    for (let row = -2; row <= cells * 2 + 2; row++) {
+      for (let col = -1; col <= cells + 1; col++) {
+        const cx = (col + (row % 2 === 0 ? 0.5 : 0)) * step;
+        const cy = row * (step * 0.5);
+        const rx = step * 0.46;
+        const ry = step * 0.46;
+
+        // Luminous raised woven diamond facet catching directional studio sunlight cleanly
+        const grad = wCtx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+        grad.addColorStop(0.0, '#ffffff');
+        grad.addColorStop(0.48, '#f0ece4');
+        grad.addColorStop(0.84, '#b8b0a4');
+        grad.addColorStop(1.0, '#867e72');
+        wCtx.fillStyle = grad;
+        wCtx.beginPath();
+        wCtx.moveTo(cx, cy - ry);
+        wCtx.lineTo(cx + rx, cy);
+        wCtx.lineTo(cx, cy + ry);
+        wCtx.lineTo(cx - rx, cy);
+        wCtx.closePath();
+        wCtx.fill();
+
+        // Crisp woven highlight micro-crown on each diamond
+        wCtx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+        wCtx.beginPath();
+        wCtx.moveTo(cx, cy - ry * 0.48);
+        wCtx.lineTo(cx + rx * 0.44, cy - ry * 0.04);
+        wCtx.lineTo(cx, cy + ry * 0.16);
+        wCtx.lineTo(cx - rx * 0.44, cy - ry * 0.04);
+        wCtx.closePath();
+        wCtx.fill();
+
+        const bGrad = bCtx.createRadialGradient(cx, cy, 1, cx, cy, rx);
+        bGrad.addColorStop(0.0, '#ffffff');
+        bGrad.addColorStop(0.62, '#b4b4b4');
+        bGrad.addColorStop(1.0, '#262626');
+        bCtx.fillStyle = bGrad;
+        bCtx.beginPath();
+        bCtx.moveTo(cx, cy - ry);
+        bCtx.lineTo(cx + rx, cy);
+        bCtx.lineTo(cx, cy + ry);
+        bCtx.lineTo(cx - rx, cy);
+        bCtx.closePath();
+        bCtx.fill();
+
+        rCtx.fillStyle = '#707070';
+        rCtx.beginPath();
+        rCtx.moveTo(cx, cy - ry * 0.85);
+        rCtx.lineTo(cx + rx * 0.85, cy);
+        rCtx.lineTo(cx, cy + ry * 0.85);
+        rCtx.lineTo(cx - rx * 0.85, cy);
+        rCtx.closePath();
+        rCtx.fill();
+      }
+    }
+  }
+
+  const weaveAlbedoTex = new THREE.CanvasTexture(weaveAlbedoCanvas);
+  weaveAlbedoTex.wrapS = THREE.RepeatWrapping;
+  weaveAlbedoTex.wrapT = THREE.RepeatWrapping;
+  weaveAlbedoTex.repeat.set(3.6, 1.35);
+  weaveAlbedoTex.colorSpace = THREE.SRGBColorSpace;
+  weaveAlbedoTex.anisotropy = 16;
+  disposableTexs.push(weaveAlbedoTex);
+
+  const weaveBumpTex = new THREE.CanvasTexture(weaveBumpCanvas);
+  weaveBumpTex.wrapS = THREE.RepeatWrapping;
+  weaveBumpTex.wrapT = THREE.RepeatWrapping;
+  weaveBumpTex.repeat.set(3.6, 1.35);
+  weaveBumpTex.anisotropy = 16;
+  disposableTexs.push(weaveBumpTex);
+
+  const weaveRoughTex = new THREE.CanvasTexture(weaveRoughCanvas);
+  weaveRoughTex.wrapS = THREE.RepeatWrapping;
+  weaveRoughTex.wrapT = THREE.RepeatWrapping;
+  weaveRoughTex.repeat.set(3.6, 1.35);
+  weaveRoughTex.anisotropy = 16;
+  disposableTexs.push(weaveRoughTex);
+
+  const knurlGeo = new THREE.CylinderGeometry(1.488, 1.488, 1.64, 192, 1, true);
   const knurlMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(s.capColor),
-    metalness: 1.0,
+    map: weaveAlbedoTex,
+    bumpMap: weaveBumpTex,
+    bumpScale: 0.13,
+    metalness: 0.48,
     roughness: s.knurlRoughness,
-    roughnessMap: textures.knurlRoughness,
-    normalMap: textures.knurlNormal,
-    normalScale: new THREE.Vector2(2.15, 2.15),
-    envMapIntensity: 1.65,
+    roughnessMap: weaveRoughTex,
+    envMapIntensity: 1.05,
   });
   const knurlMesh = new THREE.Mesh(knurlGeo, knurlMat);
-  knurlMesh.position.set(0, 8.76, 0);
+  knurlMesh.position.set(0, 8.395, 0);
   capLiftGroup.add(knurlMesh);
   disposableGeos.push(knurlGeo);
   disposableMats.push(knurlMat);
 
-  // 4D. Top Recessed Mirror-Gold Crown Lip & Flat Top Disc (matching 3.43.09 PM.jpeg!)
+  // 4D. Sleek Compact Recessed Antique-Gold Crown Lip & Flat Top Disc
   const crownPoints = [
-    new THREE.Vector2(1.18, 9.63),
-    new THREE.Vector2(1.19, 9.645),
-    new THREE.Vector2(1.19, 10.01),
-    new THREE.Vector2(1.16, 10.045),
-    new THREE.Vector2(1.10, 10.055),
-    new THREE.Vector2(0.0, 10.055),
+    new THREE.Vector2(1.16, 9.24),
+    new THREE.Vector2(1.18, 9.255),
+    new THREE.Vector2(1.18, 9.52),
+    new THREE.Vector2(1.15, 9.545),
+    new THREE.Vector2(1.08, 9.555),
+    new THREE.Vector2(0.0, 9.555),
   ];
   const crownGeo = new THREE.LatheGeometry(crownPoints, 128);
   crownGeo.computeVertexNormals();

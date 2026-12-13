@@ -1,5 +1,6 @@
-import { forwardRef, useEffect, useState } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'motion/react';
+import { ArrowRight, CaretUp } from '@phosphor-icons/react';
 import {
   formatInr,
   SAME_DAY_DELIVERY_NOTE,
@@ -13,17 +14,18 @@ interface LuminaScrollStageProps {
   activePerfume: PerfumeProduct;
   onSelectPerfume: (perfume: PerfumeProduct) => void;
   onExploreCollection: () => void;
-  onAddToBag: (perfume: PerfumeProduct, size: SizeOption) => void;
   onBuyNow: (perfume: PerfumeProduct, size: SizeOption) => void;
   orbitRef: React.MutableRefObject<BottleOrbitRef>;
 }
 
 /**
- * Exact 400vh Sticky 3D Scroll Storytelling Stage for JAGS & HARIS.
- *   - Hero Bottom Bar (Active signature, BUY NOW, COLLECTION, & 6-perfume switcher) is fixed
- *     cleanly at the viewport floor and VANISHES smoothly in place as you begin scrolling
- *     (never scrolling upward across the 3D bottle!).
- *   - Four 100vh cinematic beats: Hero -> Mastery of Scent -> Liquid Gold -> Experience It.
+ * Single Full-Viewport (100vh) Sunlit Stone 3D Hero for JAGS & HARIS:
+ *   - Layer z-[4]: Full-bleed photographic chiseled travertine rock stage, warm plaster wall & crimson roses.
+ *   - Layer z-[12]: Monumental warm-ivory "JAGS & HARIS" sitting cleanly above the live 3D bottle cap.
+ *   - Layer z-[15]: Live 3D frosted burgundy bottle + 5 tilted archival story prints (GlobalBottleCanvas).
+ *   - Layer z-[24]: Hero Floor Bar (AYZOR / TURKISH OUD | italic ₹2,899, BUY NOW, clean COLLECTIONS,
+ *     and borderless glassmorphic CHECK OTHER SCENTS pop-up drawer) that vanishes cleanly on scroll
+ *     as Collections glides smoothly up into view.
  */
 export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>(
   function LuminaScrollStage(
@@ -32,7 +34,6 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
       activePerfume,
       onSelectPerfume,
       onExploreCollection,
-      onAddToBag,
       onBuyNow,
       orbitRef,
     },
@@ -40,23 +41,47 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
   ) {
     const reduce = useReducedMotion();
     const defaultSize = activePerfume.sizes[0];
-    const opening = activePerfume.movements[0];
-    const heart = activePerfume.movements[1];
 
     const { scrollY } = useScroll();
     const [dockInteractive, setDockInteractive] = useState(true);
+    const [scentsOpen, setScentsOpen] = useState(false);
+    const scentsMenuRef = useRef<HTMLDivElement>(null);
 
-    // Smooth vanish-in-place for Hero bottom controls (scrollY 0 -> 170px, ZERO upward drift across bottle!)
-    const dockOpacity = useTransform(scrollY, [0, 160], reduce ? [1, 0] : [1, 0]);
-    const dockY = useTransform(scrollY, [0, 160], reduce ? [0, 0] : [0, 16]);
-    const heroTitleOpacity = useTransform(scrollY, [0, 320], reduce ? [1, 1] : [1, 0]);
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
+
+    // Smoothly vanish Hero floor controls in place as Collections begins rising into view
+    const dockOpacity = useTransform(scrollY, [0, 180], [1, 0]);
+    const dockY = useTransform(scrollY, [0, 180], reduce ? [0, 0] : [0, 14]);
+    const heroTitleOpacity = useTransform(scrollY, [0, vh * 0.65], reduce ? [1, 1] : [1, 0]);
+    const heroStageVisible = useTransform(scrollY, [vh * 0.78, vh * 1.02], [1, 0]);
 
     useEffect(() => {
       const unsub = scrollY.on('change', (latest) => {
-        setDockInteractive(latest < 130);
+        const active = latest < 130;
+        setDockInteractive(active);
+        if (!active) setScentsOpen(false);
       });
       return () => unsub();
     }, [scrollY]);
+
+    // Close the expandable glassmorphic Other Scents drawer on outside click or Escape
+    useEffect(() => {
+      if (!scentsOpen) return;
+      const onPointerDown = (e: PointerEvent) => {
+        if (scentsMenuRef.current && !scentsMenuRef.current.contains(e.target as Node)) {
+          setScentsOpen(false);
+        }
+      };
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setScentsOpen(false);
+      };
+      window.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('keydown', onKeyDown);
+      return () => {
+        window.removeEventListener('pointerdown', onPointerDown);
+        window.removeEventListener('keydown', onKeyDown);
+      };
+    }, [scentsOpen]);
 
     const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
       orbitRef.current.isDragging = true;
@@ -64,21 +89,82 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
       orbitRef.current.prevY = e.clientY;
     };
 
+    const handlePickFragrance = (perfume: PerfumeProduct) => {
+      onSelectPerfume(perfume);
+      setScentsOpen(false);
+    };
+
     return (
       <section
         ref={ref}
         id="top"
-        className="relative w-full lumina-stage-bg lg:h-[400vh]"
+        className="relative w-full lumina-stage-bg lg:h-screen lg:min-h-[760px]"
       >
-        {/* Desktop Interactive 3D Drag Hitbox across central bottle column */}
+        {/* ==================== FIXED DESKTOP HERO STAGE BACKDROP (z-[4]) ==================== */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: heroStageVisible }}
+          className="hidden lg:block fixed inset-0 z-[4] pointer-events-none overflow-hidden bg-[#1C1510]"
+        >
+          <img
+            src="/images/hero-stone-stage.jpg"
+            alt=""
+            loading="eager"
+            className="w-full h-full object-cover object-center"
+          />
+
+          {/* Soft Editorial Vignette: crisp top & bottom text legibility without muddying airy beige wall */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(28, 21, 16, 0.24) 0%, rgba(28, 21, 16, 0.0) 18%, rgba(28, 21, 16, 0.0) 72%, rgba(24, 17, 12, 0.44) 86%, rgba(20, 14, 10, 0.78) 100%)',
+            }}
+          />
+        </motion.div>
+
+        {/* ==================== UNIFIED DIAGONAL WINDOW SUNLIGHT VEIL (z-[16]) ==================== */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: heroStageVisible }}
+          className="hidden lg:block fixed inset-0 z-[16] pointer-events-none overflow-hidden"
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(128deg, rgba(255, 246, 232, 0.0) 34%, rgba(255, 246, 232, 0.13) 47%, rgba(255, 246, 232, 0.02) 55%, rgba(255, 246, 232, 0.16) 66%, rgba(36, 24, 16, 0.05) 75%, rgba(255, 246, 232, 0.11) 86%, rgba(36, 24, 16, 0.08) 100%)',
+              mixBlendMode: 'soft-light',
+            }}
+          />
+        </motion.div>
+
+        {/* ==================== HERO TITLE LAYER CLEARLY ABOVE 3D BOTTLE CAP (z-[12]) ==================== */}
+        <motion.div
+          style={{ opacity: heroTitleOpacity }}
+          className="hidden lg:flex fixed inset-x-0 top-[10.8vh] z-[12] flex-col items-center pointer-events-none select-none px-10 will-change-[opacity]"
+        >
+          <h1
+            className="font-serif font-light leading-[0.88] tracking-[0.03em] uppercase text-center whitespace-nowrap"
+            style={{
+              fontSize: 'clamp(4.4rem, 8.1vw, 8.0rem)',
+              color: '#FAF6F0',
+              textShadow: '0 6px 26px rgba(36, 26, 20, 0.16)',
+            }}
+          >
+            JAG &amp; HARRY&apos;S
+          </h1>
+        </motion.div>
+
+        {/* Desktop Interactive 3D Drag Hitbox */}
         <div
           onPointerDown={handleStagePointerDown}
           role="application"
-          aria-label={`Interactive 3D view of ${activePerfume.name} by JAGS & HARIS`}
+          aria-label={`Interactive 3D view of ${activePerfume.name} by JAG & HARRY'S`}
           className="hidden lg:block fixed inset-x-[30%] top-[100px] bottom-[120px] z-[18] cursor-grab active:cursor-grabbing pointer-events-none"
         />
 
-        {/* ==================== FIXED DESKTOP HERO FLOOR DOCK (VANISHES SMOOTHLY ON SCROLL!) ==================== */}
+        {/* ==================== FIXED DESKTOP HERO FLOOR BAR (VANISHES CLEANLY ON SCROLL) ==================== */}
         <motion.div
           style={{
             opacity: dockOpacity,
@@ -86,335 +172,370 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
             pointerEvents: dockInteractive ? 'auto' : 'none',
           }}
           aria-hidden={!dockInteractive}
-          className="hidden lg:block fixed bottom-0 inset-x-0 z-[24] px-10 pb-8 will-change-transform"
+          className="hidden lg:block fixed bottom-0 inset-x-0 z-[24] px-10 xl:px-14 pb-8 will-change-transform"
         >
           <div className="w-full max-w-[1380px] mx-auto flex items-end justify-between gap-6">
-            {/* Bottom-Left Active Signature + Instant BUY NOW */}
+            {/* Bottom-Left: AYZOR / TURKISH OUD | italic ₹2,899 + Same-Day Note + Cream BUY NOW + clean COLLECTIONS */}
             <div className="flex flex-col items-start">
-              <p
-                className="font-serif text-[22px] font-light leading-tight"
-                style={{ color: 'var(--ink-primary)' }}
-              >
-                {activePerfume.name}{' '}
-                <span className="italic" style={{ color: 'var(--gold-text)' }}>
-                  {activePerfume.subtitle}
-                </span>{' '}
-                <span className="font-sans text-[12px] font-bold tracking-[0.2em] ml-2 tabular-nums">
+              <div className="flex items-center gap-5">
+                <div>
+                  <p
+                    className="font-serif text-[25px] font-light leading-none tracking-[0.10em] uppercase"
+                    style={{ color: '#FAF6F0' }}
+                  >
+                    {activePerfume.name}
+                  </p>
+                  <p
+                    className="mt-1.5 font-sans text-[10px] font-light tracking-[0.28em] uppercase"
+                    style={{ color: 'rgba(245, 239, 231, 0.82)' }}
+                  >
+                    {activePerfume.subtitle}
+                  </p>
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="w-px h-9"
+                  style={{ backgroundColor: 'rgba(245, 239, 231, 0.28)' }}
+                />
+
+                <span
+                  className="font-serif italic text-[26px] font-light tracking-[0.03em] tabular-nums"
+                  style={{ color: '#F5EFE7' }}
+                >
                   {formatInr(defaultSize.price)}
                 </span>
-              </p>
+              </div>
+
               <p
-                className="mt-1 font-sans text-[10px] font-bold tracking-[0.24em] uppercase"
-                style={{ color: 'var(--ink-secondary)' }}
+                className="mt-3 font-sans text-[10px] font-light tracking-[0.26em] uppercase"
+                style={{ color: 'rgba(245, 239, 231, 0.78)' }}
               >
                 {SAME_DAY_DELIVERY_NOTE}
               </p>
 
-              <div className="mt-3.5 flex items-center gap-6">
+              <div className="mt-4 flex items-center gap-7">
                 <button
                   type="button"
                   tabIndex={dockInteractive ? 0 : -1}
                   onClick={() => onBuyNow(activePerfume, defaultSize)}
-                  className="btn-tactile btn-primary min-h-[44px] px-7 font-sans text-[11px] font-bold tracking-[0.28em] uppercase"
+                  className="btn-tactile min-h-[44px] px-7 inline-flex items-center gap-2.5 font-sans text-[10.5px] font-medium tracking-[0.26em] uppercase hover:bg-[#FFFFFF]"
+                  style={{
+                    backgroundColor: '#F2E9DC',
+                    color: '#241A14',
+                  }}
                 >
-                  Buy Now
+                  <span>Buy Now</span>
+                  <ArrowRight size={13} weight="regular" aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
                   tabIndex={dockInteractive ? 0 : -1}
                   onClick={onExploreCollection}
-                  className="btn-tactile min-h-[44px] border-b pb-1 font-sans text-[11px] font-bold tracking-[0.24em] uppercase hover:text-[#8B7355] hover:border-[#8B7355]"
+                  className="btn-tactile min-h-[44px] inline-flex items-center font-sans text-[10.5px] font-normal tracking-[0.28em] uppercase hover:text-[#E8D2AC]"
                   style={{
-                    color: 'var(--ink-dark)',
-                    borderColor: 'var(--border-strong)',
+                    color: '#FAF6F0',
                   }}
                 >
-                  Collection
+                  Collections
                 </button>
               </div>
             </div>
 
-            {/* Bottom-Right Live 6-Fragrance Switcher */}
-            <div
-              role="tablist"
-              aria-label="Preview JAGS & HARIS fragrances on 3D bottle"
-              className="flex flex-wrap items-center justify-end gap-x-6 gap-y-0"
-            >
-              {perfumes.map((p) => {
-                const isActive = p.id === activePerfume.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    role="tab"
-                    tabIndex={dockInteractive ? 0 : -1}
-                    aria-selected={isActive}
-                    onClick={() => onSelectPerfume(p)}
-                    className="tab-underline min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-sans text-[11px] font-bold tracking-[0.22em] uppercase whitespace-nowrap"
+            {/* Bottom-Right: Borderless Glassmorphic "CHECK OTHER SCENTS" Drawer (Hidden until clicked, glides UP) */}
+            <div ref={scentsMenuRef} className="relative flex flex-col items-end">
+              <AnimatePresence>
+                {scentsOpen && (
+                  <motion.div
+                    id="hero-scents-drawer"
+                    role="listbox"
+                    aria-label="Choose a JAG & HARRY'S fragrance"
+                    initial={reduce ? false : { opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, y: 12 }}
+                    transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                    className="mb-3 w-[280px] rounded-2xl backdrop-blur-2xl py-2.5 overflow-hidden"
                     style={{
-                      color: isActive ? 'var(--ink-primary)' : 'var(--ink-muted)',
+                      backgroundColor: 'rgba(28, 20, 15, 0.56)',
+                      boxShadow:
+                        'inset 0 1px 0 rgba(255, 252, 247, 0.22), 0 24px 52px -12px rgba(12, 8, 5, 0.58)',
                     }}
                   >
-                    {p.name}
-                  </button>
-                );
-              })}
+                    {perfumes.map((p, idx) => {
+                      const isActive = p.id === activePerfume.id;
+                      const numeral = String(idx + 1).padStart(2, '0');
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          onClick={() => handlePickFragrance(p)}
+                          className="w-full min-h-[44px] px-5 flex items-center justify-between gap-3 text-left transition-colors duration-200 hover:bg-[#FAF6F0]/12"
+                          style={{
+                            backgroundColor: isActive ? 'rgba(255, 250, 244, 0.12)' : 'transparent',
+                          }}
+                        >
+                          <span className="flex items-baseline gap-3 min-w-0">
+                            <span
+                              className="font-serif italic text-[13px] tabular-nums shrink-0"
+                              style={{
+                                color: isActive ? '#E8D2AC' : 'rgba(245, 239, 231, 0.52)',
+                              }}
+                            >
+                              {numeral}
+                            </span>
+                            <span
+                              className="font-sans text-[10.5px] font-normal tracking-[0.22em] uppercase truncate"
+                              style={{
+                                color: isActive ? '#FFFFFF' : 'rgba(245, 239, 231, 0.88)',
+                              }}
+                            >
+                              {p.name}
+                            </span>
+                          </span>
+                          <span
+                            className="font-serif italic text-[14px] shrink-0"
+                            style={{
+                              color: isActive ? '#E8D2AC' : 'rgba(245, 239, 231, 0.62)',
+                            }}
+                          >
+                            {p.subtitle}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <button
+                type="button"
+                tabIndex={dockInteractive ? 0 : -1}
+                aria-expanded={scentsOpen}
+                aria-controls="hero-scents-drawer"
+                onClick={() => setScentsOpen((prev) => !prev)}
+                className="btn-tactile min-h-[44px] px-1 bg-transparent inline-flex items-center gap-2.5 font-sans text-[10.5px] font-normal tracking-[0.28em] uppercase hover:text-[#E8D2AC]"
+                style={{
+                  color: '#FAF6F0',
+                  textShadow: '0 2px 14px rgba(18, 12, 8, 0.55)',
+                }}
+              >
+                <span>Check Other Scents</span>
+                <CaretUp
+                  size={13}
+                  weight="light"
+                  aria-hidden="true"
+                  className="transition-transform duration-300"
+                  style={{ transform: scentsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                />
+              </button>
             </div>
           </div>
         </motion.div>
 
-        {/* ==================== DESKTOP 400VH FOUR-BEAT SCROLL NARRATIVE ==================== */}
-        <div className="hidden lg:block relative z-[20] w-full pointer-events-none">
-          {/* BEAT 1: HERO (0 -> 100vh) */}
-          <div className="h-screen w-full flex flex-col items-center justify-start pt-[11.5vh] px-10">
-            <motion.div
-              style={{ opacity: heroTitleOpacity }}
-              className="text-center mix-blend-multiply select-none will-change-transform"
-            >
-              <p
-                className="font-sans text-[12px] font-bold tracking-[0.5em] uppercase"
-                style={{ color: 'var(--gold-text)' }}
-              >
-                The Signature Scent
-              </p>
-              <h1
-                className="mt-3 font-serif font-light leading-[0.88] tracking-tighter uppercase"
-                style={{
-                  fontSize: 'clamp(5.2rem, 11.4vw, 11.2rem)',
-                  color: 'var(--ink-primary)',
-                }}
-              >
-                JAGS &amp; HARIS
-              </h1>
-            </motion.div>
+        {/* ==================== MOBILE MOODY SUNLIT STONE HERO (< 1024px) ==================== */}
+        <div className="lg:hidden relative z-[20] pt-28 pb-14 px-5 flex flex-col items-center text-center overflow-hidden">
+          <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="/images/hero-stone-stage.jpg"
+              alt=""
+              loading="eager"
+              className="w-full h-full object-cover object-center opacity-85"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(24, 17, 13, 0.54) 0%, rgba(24, 17, 13, 0.18) 38%, rgba(24, 17, 13, 0.78) 100%)',
+              }}
+            />
           </div>
 
-          {/* BEAT 2: LEFT-ALIGNED NARRATIVE (100vh -> 200vh) */}
-          <div className="h-screen w-full max-w-7xl mx-auto px-12 xl:px-20 flex items-center">
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.45 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-md mr-auto mix-blend-multiply"
+          <div className="relative z-10 flex flex-col items-center w-full">
+            <h1
+              className="font-serif font-light leading-[0.9] tracking-[0.025em] uppercase whitespace-nowrap"
+              style={{
+                fontSize: 'clamp(2.45rem, 10.6vw, 3.85rem)',
+                color: '#FAF6F0',
+              }}
             >
-              <p
-                className="font-sans text-[11px] font-bold tracking-[0.42em] uppercase mb-4"
-                style={{ color: 'var(--gold-text)' }}
-              >
-                {activePerfume.name}, {opening.stage}
-              </p>
-              <h2
-                className="font-serif text-6xl xl:text-7xl leading-[1.08] font-light"
-                style={{ color: 'var(--ink-primary)' }}
-              >
-                Mastery of{' '}
-                <span className="italic block" style={{ color: 'var(--gold-text)' }}>
-                  Scent.
-                </span>
-              </h2>
-              <p
-                className="mt-7 font-sans text-[12px] font-bold uppercase tracking-[0.2em] leading-[2.1em]"
-                style={{ color: 'var(--ink-secondary)' }}
-              >
-                {opening.notes.join(', ')}. {opening.story}
-              </p>
-            </motion.div>
-          </div>
+              JAG &amp; HARRY&apos;S
+            </h1>
 
-          {/* BEAT 3: RIGHT-ALIGNED NARRATIVE (200vh -> 300vh) */}
-          <div className="h-screen w-full max-w-7xl mx-auto px-12 xl:px-20 flex items-center justify-end">
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.45 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-md ml-auto text-right mix-blend-multiply"
-            >
-              <p
-                className="font-sans text-[11px] font-bold tracking-[0.42em] uppercase mb-4"
-                style={{ color: 'var(--gold-text)' }}
-              >
-                {activePerfume.concentration}
-              </p>
-              <h2
-                className="font-serif text-6xl xl:text-7xl leading-[1.08] font-light"
-                style={{ color: 'var(--ink-primary)' }}
-              >
-                Liquid{' '}
-                <span className="italic block" style={{ color: 'var(--gold-text)' }}>
-                  Gold.
-                </span>
-              </h2>
-              <p
-                className="mt-7 font-sans text-[12px] font-bold uppercase tracking-[0.2em] leading-[2.1em]"
-                style={{ color: 'var(--ink-secondary)' }}
-              >
-                {heart.notes.join(', ')}. {heart.story} {SAME_DAY_DELIVERY_NOTE}
-              </p>
-            </motion.div>
-          </div>
-
-          {/* BEAT 4: CLIMAX CTA (300vh -> 400vh) */}
-          <div className="h-screen w-full flex flex-col items-center justify-end pb-[8vh] px-6 text-center">
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.45 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center"
-            >
-              <h2
-                className="font-serif leading-none tracking-tighter font-light uppercase mix-blend-multiply"
-                style={{
-                  fontSize: 'clamp(4rem, 7.8vw, 7.8rem)',
-                  color: 'var(--ink-primary)',
-                }}
-              >
-                EXPERIENCE IT.
-              </h2>
-
-              <div className="mt-8 pointer-events-auto flex items-center gap-10">
-                <button
-                  type="button"
-                  onClick={onExploreCollection}
-                  className="btn-tactile min-h-[44px] border-b pb-2 font-sans text-[12px] font-bold tracking-[0.3em] uppercase hover:text-[#8B7355] hover:border-[#8B7355]"
-                  style={{
-                    color: 'var(--ink-dark)',
-                    borderColor: 'var(--ink-dark)',
-                  }}
-                >
-                  Shop The Collection
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onAddToBag(activePerfume, defaultSize)}
-                  className="btn-tactile min-h-[44px] border-b pb-2 font-sans text-[12px] font-bold tracking-[0.26em] uppercase hover:text-[#1A1918] hover:border-[#1A1918]"
-                  style={{
-                    color: 'var(--gold-text)',
-                    borderColor: 'var(--gold-hairline)',
-                  }}
-                >
-                  Acquire {activePerfume.name} ({formatInr(defaultSize.price)})
-                </button>
+            {/* Layered Mobile Story Collage + Sculpted Transparent Bottle Cutout */}
+            <div className="mt-6 relative w-[320px] h-[272px] mx-auto">
+              <div className="img-frame absolute left-1 top-3 w-[94px] aspect-[3/4] border border-[#F2EAE0]/85 -rotate-6 shadow-2xl z-0">
+                <img
+                  src="/images/story-muse.jpg"
+                  alt="Warm sepia editorial campaign muse"
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
               </div>
+              <div className="img-frame absolute left-0 bottom-7 w-[82px] aspect-[4/3] border border-[#F2EAE0]/90 -rotate-12 shadow-2xl z-[2]">
+                <img
+                  src="/images/story-rose-macro.jpg"
+                  alt="Macro deep red velvet rose petals"
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="img-frame absolute right-1 top-5 w-[94px] aspect-[3/4] border border-[#F2EAE0]/85 rotate-6 shadow-2xl z-0">
+                <img
+                  src="/images/story-archway.jpg"
+                  alt="Ornate carved sandstone arched passage"
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="absolute left-1/2 -translate-x-1/2 top-0 h-[272px] flex items-end justify-center z-10 pointer-events-none">
+                <img
+                  src={activePerfume.cutoutImage}
+                  alt={activePerfume.imageAlt}
+                  loading="eager"
+                  className="h-[258px] w-auto object-contain drop-shadow-[0_20px_28px_rgba(12,6,4,0.68)]"
+                />
+              </div>
+            </div>
 
-              <p
-                className="mt-5 font-serif italic text-[19px]"
-                style={{ color: 'var(--gold-text)' }}
+            <div className="mt-6 flex items-center justify-center gap-4">
+              <div className="text-left">
+                <p
+                  className="font-serif text-[23px] font-light leading-none tracking-[0.10em] uppercase"
+                  style={{ color: '#FAF6F0' }}
+                >
+                  {activePerfume.name}
+                </p>
+                <p
+                  className="mt-1 font-sans text-[9.5px] font-light tracking-[0.26em] uppercase"
+                  style={{ color: 'rgba(245, 239, 231, 0.80)' }}
+                >
+                  {activePerfume.subtitle}
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className="w-px h-8"
+                style={{ backgroundColor: 'rgba(245, 239, 231, 0.28)' }}
+              />
+              <span
+                className="font-serif italic text-[24px] font-light tabular-nums"
+                style={{ color: '#F5EFE7' }}
               >
-                {SAME_DAY_DELIVERY_NOTE}
-              </p>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* ==================== MOBILE EDITORIAL HERO & NARRATIVE (< 1024px) ==================== */}
-        <div className="lg:hidden relative z-[20] pt-24 pb-16 px-5 flex flex-col items-center text-center">
-          <p
-            className="font-sans text-[11px] font-bold tracking-[0.42em] uppercase"
-            style={{ color: 'var(--gold-text)' }}
-          >
-            The Signature Scent
-          </p>
-          <h1
-            className="mt-2 font-serif font-light leading-[0.9] tracking-tighter uppercase"
-            style={{
-              fontSize: 'clamp(3rem, 13.5vw, 4.5rem)',
-              color: 'var(--ink-primary)',
-            }}
-          >
-            JAGS &amp; HARIS
-          </h1>
-
-          {/* Symmetrical Floating Studio Visual Collage matching Lumina Hero mood */}
-          <div className="mt-6 relative w-[310px] h-[270px] mx-auto">
-            <div className="img-frame absolute left-0 top-7 w-[88px] aspect-[3/4] opacity-90 shadow-lg z-0">
-              <img
-                src="/images/editorial-ritual.jpg"
-                alt="Editorial drapery study"
-                loading="eager"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="img-frame absolute right-0 bottom-5 w-[88px] aspect-[3/4] opacity-90 shadow-lg z-0">
-              <img
-                src="/images/campaign-ingredients.jpg"
-                alt="Raw perfumery botanicals"
-                loading="eager"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="img-frame absolute left-1/2 -translate-x-1/2 top-0 w-[202px] aspect-[3/3.6] shadow-2xl z-10">
-              <img
-                src={activePerfume.image}
-                alt={activePerfume.imageAlt}
-                loading="eager"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
-          </div>
-
-          <div className="mt-7">
-            <p className="font-serif text-[26px] font-light" style={{ color: 'var(--ink-primary)' }}>
-              {activePerfume.name}{' '}
-              <span className="italic" style={{ color: 'var(--gold-text)' }}>
-                {activePerfume.subtitle}
+                {formatInr(defaultSize.price)}
               </span>
-            </p>
+            </div>
+
             <p
-              className="mt-1 font-sans text-[12px] font-bold tracking-[0.22em] uppercase tabular-nums"
-              style={{ color: 'var(--ink-secondary)' }}
+              className="mt-2.5 font-sans text-[9.5px] font-light tracking-[0.22em] uppercase"
+              style={{ color: 'rgba(245, 239, 231, 0.78)' }}
             >
-              {defaultSize.label}, {formatInr(defaultSize.price)}
-            </p>
-            <p className="mt-2 font-serif italic text-[17px]" style={{ color: 'var(--gold-text)' }}>
               {SAME_DAY_DELIVERY_NOTE}
             </p>
-          </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
-            <button
-              type="button"
-              onClick={() => onBuyNow(activePerfume, defaultSize)}
-              className="btn-tactile btn-primary min-h-[44px] px-7 font-sans text-[11px] font-bold tracking-[0.26em] uppercase"
-            >
-              Buy Now
-            </button>
-            <button
-              type="button"
-              onClick={onExploreCollection}
-              className="btn-tactile min-h-[44px] border-b pb-1.5 font-sans text-[11px] font-bold tracking-[0.24em] uppercase"
-              style={{ color: 'var(--ink-dark)', borderColor: 'var(--ink-dark)' }}
-            >
-              Explore Archive
-            </button>
-          </div>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-6">
+              <button
+                type="button"
+                onClick={() => onBuyNow(activePerfume, defaultSize)}
+                className="btn-tactile min-h-[44px] px-7 inline-flex items-center gap-2 font-sans text-[10.5px] font-medium tracking-[0.24em] uppercase"
+                style={{
+                  backgroundColor: '#F2E9DC',
+                  color: '#241A14',
+                }}
+              >
+                <span>Buy Now</span>
+                <ArrowRight size={13} weight="regular" aria-hidden="true" />
+              </button>
 
-          {/* 6-Perfume Mobile Switcher */}
-          <div
-            role="tablist"
-            aria-label="Preview JAGS & HARIS fragrances"
-            className="mt-6 grid grid-cols-2 gap-x-5 gap-y-0 w-full max-w-[330px]"
-          >
-            {perfumes.map((p) => {
-              const isActive = p.id === activePerfume.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => onSelectPerfume(p)}
-                  className="tab-underline min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-sans text-[11px] font-bold tracking-[0.18em] uppercase whitespace-nowrap"
-                  style={{ color: isActive ? 'var(--ink-primary)' : 'var(--ink-muted)' }}
-                >
-                  {p.name}
-                </button>
-              );
-            })}
+              <button
+                type="button"
+                onClick={onExploreCollection}
+                className="btn-tactile min-h-[44px] inline-flex items-center font-sans text-[10.5px] font-normal tracking-[0.26em] uppercase"
+                style={{
+                  color: '#FAF6F0',
+                }}
+              >
+                Collections
+              </button>
+            </div>
+
+            {/* Mobile Transparent "Check Other Scents" Toggle (Hidden until clicked) */}
+            <div className="mt-4 w-full max-w-[310px] flex flex-col items-center">
+              <button
+                type="button"
+                aria-expanded={scentsOpen}
+                onClick={() => setScentsOpen((prev) => !prev)}
+                className="btn-tactile min-h-[44px] px-2 bg-transparent inline-flex items-center gap-2.5 font-sans text-[10.5px] font-normal tracking-[0.26em] uppercase hover:text-[#E8D2AC]"
+                style={{
+                  color: '#FAF6F0',
+                  textShadow: '0 2px 14px rgba(18, 12, 8, 0.55)',
+                }}
+              >
+                <span>Check Other Scents</span>
+                <CaretUp
+                  size={13}
+                  weight="light"
+                  aria-hidden="true"
+                  className="transition-transform duration-300"
+                  style={{ transform: scentsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                />
+              </button>
+
+              <AnimatePresence>
+                {scentsOpen && (
+                  <motion.div
+                    initial={reduce ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={reduce ? undefined : { opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    className="mt-2.5 w-full overflow-hidden rounded-2xl backdrop-blur-2xl py-1.5"
+                    style={{
+                      backgroundColor: 'rgba(28, 20, 15, 0.58)',
+                      boxShadow:
+                        'inset 0 1px 0 rgba(255, 252, 247, 0.20), 0 20px 44px -10px rgba(12, 8, 5, 0.56)',
+                    }}
+                  >
+                    {perfumes.map((p, idx) => {
+                      const isActive = p.id === activePerfume.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => handlePickFragrance(p)}
+                          className="w-full min-h-[44px] px-4 flex items-center justify-between text-left"
+                          style={{
+                            backgroundColor: isActive ? 'rgba(255, 250, 244, 0.12)' : 'transparent',
+                          }}
+                        >
+                          <span className="flex items-baseline gap-2.5">
+                            <span
+                              className="font-serif italic text-[13px] tabular-nums"
+                              style={{ color: isActive ? '#E8D2AC' : 'rgba(245, 239, 231, 0.48)' }}
+                            >
+                              0{idx + 1}
+                            </span>
+                            <span
+                              className="font-sans text-[10px] font-normal tracking-[0.20em] uppercase"
+                              style={{ color: '#FAF6F0' }}
+                            >
+                              {p.name}
+                            </span>
+                          </span>
+                          <span
+                            className="font-serif italic text-[14px]"
+                            style={{ color: isActive ? '#E8D2AC' : 'rgba(245, 239, 231, 0.62)' }}
+                          >
+                            {p.subtitle}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </section>
