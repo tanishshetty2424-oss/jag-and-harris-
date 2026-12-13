@@ -67,27 +67,16 @@ function preloadAndDecodeImage(url: string): Promise<void> {
   });
 }
 
-function getStageLabel(pct: number, webglReady: boolean): string {
-  if (pct >= 100) return 'Atelier Ready';
-  if (pct < 24) return 'Preparing Typography';
-  if (pct < 58) return 'Loading Editorial Plates';
-  if (pct < 86) return 'Decoding Botanical Extracts';
-  if (!webglReady) return 'Calibrating 3D Flacon';
-  return 'Composing Light';
-}
-
 /**
- * Genuine Real-Asset Preloading Curtain for JAG & HARRY'S Haute Parfumerie.
- *   - Actually preloads & decodes every image across Hero, Collections, Ingredients & Coffret,
- *     awaits document.fonts.ready (Cormorant Garamond + Plus Jakarta Sans), and awaits the
- *     live WebGL 3D bottle's first compiled render frame before gliding upward like a heavy
- *     espresso velvet curtain into the glowing sunlit Hero.
+ * Genuine Real-Asset Preloading Curtain for JAG & HARRY'S.
+ *   - Preloads & decodes every active editorial photo, cutout, and botanical extract,
+ *     awaits document.fonts.ready, and awaits the live WebGL 3D bottle's compiled render
+ *     frame while revealing only JAG & HARRY'S in luminous white + a thin loading line.
  */
 export function CoutureLoader({ webglReady, onRevealStart }: CoutureLoaderProps) {
   const reduce = useReducedMotion();
   const [visible, setVisible] = useState(true);
   const [displayPct, setDisplayPct] = useState(0);
-  const [assetCount, setAssetCount] = useState({ loaded: 0, total: 1 });
 
   const realTargetRef = useRef(0);
   const webglReadyRef = useRef(webglReady);
@@ -96,7 +85,6 @@ export function CoutureLoader({ webglReady, onRevealStart }: CoutureLoaderProps)
   const onRevealStartRef = useRef(onRevealStart);
   onRevealStartRef.current = onRevealStart;
 
-  // Keep WebGL readiness synced into ref and recompute real target ratio
   const recomputeTargetRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -110,11 +98,8 @@ export function CoutureLoader({ webglReady, onRevealStart }: CoutureLoaderProps)
     const totalUnits = manifest.length + 2; // images + web fonts + WebGL 3D scene
     let completedNonWebgl = 0;
 
-    setAssetCount({ loaded: 0, total: totalUnits });
-
     const recompute = () => {
       const done = completedNonWebgl + (webglReadyRef.current ? 1 : 0);
-      setAssetCount({ loaded: Math.min(done, totalUnits), total: totalUnits });
       realTargetRef.current = Math.min(100, (done / totalUnits) * 100);
       if (completedNonWebgl >= manifest.length + 1) {
         assetsDoneRef.current = true;
@@ -190,8 +175,6 @@ export function CoutureLoader({ webglReady, onRevealStart }: CoutureLoaderProps)
     };
   }, [reduce]);
 
-  const stageLabel = getStageLabel(displayPct, webglReady);
-
   return (
     <AnimatePresence>
       {visible && (
@@ -199,7 +182,7 @@ export function CoutureLoader({ webglReady, onRevealStart }: CoutureLoaderProps)
           key="couture-loader"
           role="status"
           aria-live="polite"
-          aria-label={`Loading Jag & Harry's Haute Parfumerie, ${displayPct} percent`}
+          aria-label={`Loading Jag & Harry's, ${displayPct} percent`}
           initial={{ y: '0%', opacity: 1 }}
           exit={reduce ? { opacity: 0 } : { y: '-100%' }}
           transition={
@@ -224,17 +207,9 @@ export function CoutureLoader({ webglReady, onRevealStart }: CoutureLoaderProps)
             }}
           />
 
-          {/* Center Editorial Lockup: Liquid-Fill Wordmark + Real Progress Meter */}
-          <div className="relative z-10 w-full max-w-[680px] flex flex-col items-center">
-            <p
-              className="font-sans text-[10px] font-light tracking-[0.44em] uppercase pl-[0.44em]"
-              style={{ color: 'rgba(232, 210, 172, 0.78)' }}
-            >
-              Haute Parfumerie
-            </p>
-
-            {/* Dual-Layer Monumental Wordmark: Dim Ghost Base + Luminous Real-Progress Fill Reveal */}
-            <div className="relative mt-5 py-1">
+          {/* Pure Minimal Lockup: ONLY JAG & HARRY'S White Fill Reveal + Small Loading Line */}
+          <div className="relative z-10 flex flex-col items-center">
+            <div className="relative py-1">
               <p
                 aria-hidden="true"
                 className="font-serif font-light uppercase leading-none tracking-[0.06em] whitespace-nowrap"
@@ -250,19 +225,19 @@ export function CoutureLoader({ webglReady, onRevealStart }: CoutureLoaderProps)
                 className="pointer-events-none absolute inset-0 py-1 font-serif font-light uppercase leading-none tracking-[0.06em] whitespace-nowrap"
                 style={{
                   fontSize: 'clamp(2.3rem, 6.8vw, 5.4rem)',
-                  color: '#FAF6F0',
+                  color: '#FFFFFF',
                   clipPath: `inset(0 ${Math.max(0, 100 - displayPct)}% 0 0)`,
-                  textShadow: '0 0 32px rgba(232, 210, 172, 0.28)',
+                  textShadow: '0 0 32px rgba(255, 250, 242, 0.28)',
                 }}
               >
                 JAG &amp; HARRY&apos;S
               </p>
             </div>
 
-            {/* Hair-Thin Antique Gold Progress Bar */}
+            {/* Small Thin Real-Progress Loading Line */}
             <div
-              className="mt-9 w-full max-w-[340px] sm:max-w-[400px] h-[1px] overflow-hidden"
-              style={{ backgroundColor: 'rgba(245, 239, 231, 0.14)' }}
+              className="mt-7 w-40 sm:w-52 h-[1px] overflow-hidden"
+              style={{ backgroundColor: 'rgba(245, 239, 231, 0.16)' }}
             >
               <div
                 className="h-full origin-left"
@@ -270,34 +245,9 @@ export function CoutureLoader({ webglReady, onRevealStart }: CoutureLoaderProps)
                   width: '100%',
                   transform: `scaleX(${displayPct / 100})`,
                   background:
-                    'linear-gradient(90deg, rgba(201, 174, 130, 0.55) 0%, #F0D8B4 65%, #FAF6F0 100%)',
+                    'linear-gradient(90deg, rgba(245, 239, 231, 0.65) 0%, #FFFFFF 100%)',
                 }}
               />
-            </div>
-
-            {/* Real Asset Stage Status + Live Tabular Percentage */}
-            <div className="mt-4 w-full max-w-[340px] sm:max-w-[400px] flex items-baseline justify-between gap-4">
-              <span
-                className="font-sans text-[10px] font-light tracking-[0.26em] uppercase"
-                style={{ color: 'rgba(245, 239, 231, 0.66)' }}
-              >
-                {stageLabel}
-              </span>
-
-              <div className="flex items-baseline gap-3">
-                <span
-                  className="font-sans text-[9.5px] font-light tracking-[0.18em] tabular-nums"
-                  style={{ color: 'rgba(245, 239, 231, 0.40)' }}
-                >
-                  {String(assetCount.loaded).padStart(2, '0')}/{String(assetCount.total).padStart(2, '0')}
-                </span>
-                <span
-                  className="font-serif italic font-light text-[22px] leading-none tabular-nums"
-                  style={{ color: '#E8D2AC' }}
-                >
-                  {String(displayPct).padStart(2, '0')}%
-                </span>
-              </div>
             </div>
           </div>
         </motion.div>

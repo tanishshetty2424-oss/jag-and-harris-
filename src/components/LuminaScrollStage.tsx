@@ -243,7 +243,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
               </div>
             </div>
 
-            {/* Bottom-Right: Borderless Glassmorphic "CHECK OTHER SCENTS" Drawer (Hidden until clicked, glides UP) */}
+            {/* Bottom-Right: Transparent Bulleted Scroll-Up "CHECK OTHER SCENTS" List (Only Perfume Names!) */}
             <div ref={scentsMenuRef} className="relative flex flex-col items-end">
               <AnimatePresence>
                 {scentsOpen && (
@@ -251,61 +251,56 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
                     id="hero-scents-drawer"
                     role="listbox"
                     aria-label="Choose a JAG & HARRY'S fragrance"
-                    initial={reduce ? false : { opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduce ? undefined : { opacity: 0, y: 12 }}
-                    transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-                    className="mb-3 w-[280px] rounded-2xl backdrop-blur-2xl py-2.5 overflow-hidden"
-                    style={{
-                      backgroundColor: 'rgba(28, 20, 15, 0.56)',
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 252, 247, 0.22), 0 24px 52px -12px rgba(12, 8, 5, 0.58)',
-                    }}
+                    initial={reduce ? false : { height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                    className="mb-2 overflow-hidden bg-transparent"
                   >
-                    {perfumes.map((p, idx) => {
-                      const isActive = p.id === activePerfume.id;
-                      const numeral = String(idx + 1).padStart(2, '0');
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          role="option"
-                          aria-selected={isActive}
-                          onClick={() => handlePickFragrance(p)}
-                          className="w-full min-h-[44px] px-5 flex items-center justify-between gap-3 text-left transition-colors duration-200 hover:bg-[#FAF6F0]/12"
-                          style={{
-                            backgroundColor: isActive ? 'rgba(255, 250, 244, 0.12)' : 'transparent',
-                          }}
-                        >
-                          <span className="flex items-baseline gap-3 min-w-0">
-                            <span
-                              className="font-serif italic text-[13px] tabular-nums shrink-0"
-                              style={{
-                                color: isActive ? '#E8D2AC' : 'rgba(245, 239, 231, 0.52)',
-                              }}
-                            >
-                              {numeral}
-                            </span>
-                            <span
-                              className="font-sans text-[10.5px] font-normal tracking-[0.22em] uppercase truncate"
-                              style={{
-                                color: isActive ? '#FFFFFF' : 'rgba(245, 239, 231, 0.88)',
-                              }}
-                            >
-                              {p.name}
-                            </span>
-                          </span>
-                          <span
-                            className="font-serif italic text-[14px] shrink-0"
-                            style={{
-                              color: isActive ? '#E8D2AC' : 'rgba(245, 239, 231, 0.62)',
+                    <ul className="flex flex-col items-end py-1">
+                      {perfumes.map((p, idx) => {
+                        const isActive = p.id === activePerfume.id;
+                        const reverseDelay = (perfumes.length - 1 - idx) * 0.04;
+                        return (
+                          <motion.li
+                            key={p.id}
+                            initial={reduce ? false : { opacity: 0, y: 18 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={reduce ? undefined : { opacity: 0, y: 12 }}
+                            transition={{
+                              duration: 0.34,
+                              delay: reduce ? 0 : reverseDelay,
+                              ease: [0.16, 1, 0.3, 1],
                             }}
                           >
-                            {p.subtitle}
-                          </span>
-                        </button>
-                      );
-                    })}
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              onClick={() => handlePickFragrance(p)}
+                              className="min-h-[44px] px-1 bg-transparent inline-flex items-center gap-3 text-right transition-colors duration-200 hover:text-[#E8D2AC]"
+                              style={{
+                                color: isActive ? '#FFFFFF' : 'rgba(250, 246, 240, 0.82)',
+                                textShadow: '0 2px 16px rgba(14, 8, 5, 0.72)',
+                              }}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="w-1.5 h-1.5 rounded-full shrink-0"
+                                style={{
+                                  backgroundColor: isActive
+                                    ? '#E8D2AC'
+                                    : 'rgba(250, 246, 240, 0.58)',
+                                }}
+                              />
+                              <span className="font-sans text-[11px] font-normal tracking-[0.26em] uppercase whitespace-nowrap">
+                                {p.name}
+                              </span>
+                            </button>
+                          </motion.li>
+                        );
+                      })}
+                    </ul>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -461,8 +456,63 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
               </button>
             </div>
 
-            {/* Mobile Transparent "Check Other Scents" Toggle (Hidden until clicked) */}
+            {/* Mobile Transparent Bulleted Scroll-Up "Check Other Scents" Toggle (Only Perfume Names!) */}
             <div className="mt-4 w-full max-w-[310px] flex flex-col items-center">
+              <AnimatePresence>
+                {scentsOpen && (
+                  <motion.div
+                    initial={reduce ? false : { height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                    transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                    className="mb-1 w-full overflow-hidden bg-transparent"
+                  >
+                    <ul className="flex flex-col items-center py-1">
+                      {perfumes.map((p, idx) => {
+                        const isActive = p.id === activePerfume.id;
+                        const reverseDelay = (perfumes.length - 1 - idx) * 0.04;
+                        return (
+                          <motion.li
+                            key={p.id}
+                            initial={reduce ? false : { opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={reduce ? undefined : { opacity: 0, y: 10 }}
+                            transition={{
+                              duration: 0.32,
+                              delay: reduce ? 0 : reverseDelay,
+                              ease: [0.16, 1, 0.3, 1],
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handlePickFragrance(p)}
+                              className="min-h-[44px] px-3 bg-transparent inline-flex items-center gap-2.5"
+                              style={{
+                                color: isActive ? '#FFFFFF' : 'rgba(250, 246, 240, 0.84)',
+                                textShadow: '0 2px 14px rgba(14, 8, 5, 0.75)',
+                              }}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="w-1.5 h-1.5 rounded-full shrink-0"
+                                style={{
+                                  backgroundColor: isActive
+                                    ? '#E8D2AC'
+                                    : 'rgba(250, 246, 240, 0.58)',
+                                }}
+                              />
+                              <span className="font-sans text-[10.5px] font-normal tracking-[0.24em] uppercase whitespace-nowrap">
+                                {p.name}
+                              </span>
+                            </button>
+                          </motion.li>
+                        );
+                      })}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <button
                 type="button"
                 aria-expanded={scentsOpen}
@@ -482,59 +532,6 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
                   style={{ transform: scentsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
                 />
               </button>
-
-              <AnimatePresence>
-                {scentsOpen && (
-                  <motion.div
-                    initial={reduce ? false : { opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={reduce ? undefined : { opacity: 0, height: 0 }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    className="mt-2.5 w-full overflow-hidden rounded-2xl backdrop-blur-2xl py-1.5"
-                    style={{
-                      backgroundColor: 'rgba(28, 20, 15, 0.58)',
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 252, 247, 0.20), 0 20px 44px -10px rgba(12, 8, 5, 0.56)',
-                    }}
-                  >
-                    {perfumes.map((p, idx) => {
-                      const isActive = p.id === activePerfume.id;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => handlePickFragrance(p)}
-                          className="w-full min-h-[44px] px-4 flex items-center justify-between text-left"
-                          style={{
-                            backgroundColor: isActive ? 'rgba(255, 250, 244, 0.12)' : 'transparent',
-                          }}
-                        >
-                          <span className="flex items-baseline gap-2.5">
-                            <span
-                              className="font-serif italic text-[13px] tabular-nums"
-                              style={{ color: isActive ? '#E8D2AC' : 'rgba(245, 239, 231, 0.48)' }}
-                            >
-                              0{idx + 1}
-                            </span>
-                            <span
-                              className="font-sans text-[10px] font-normal tracking-[0.20em] uppercase"
-                              style={{ color: '#FAF6F0' }}
-                            >
-                              {p.name}
-                            </span>
-                          </span>
-                          <span
-                            className="font-serif italic text-[14px]"
-                            style={{ color: isActive ? '#E8D2AC' : 'rgba(245, 239, 231, 0.62)' }}
-                          >
-                            {p.subtitle}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
           </div>
         </div>
