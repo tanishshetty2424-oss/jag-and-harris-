@@ -52,7 +52,6 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
     // Smoothly vanish Hero floor controls in place as Collections begins rising into view
     const dockOpacity = useTransform(scrollY, [0, 180], [1, 0]);
     const dockY = useTransform(scrollY, [0, 180], reduce ? [0, 0] : [0, 14]);
-    const heroTitleOpacity = useTransform(scrollY, [0, vh * 0.65], reduce ? [1, 1] : [1, 0]);
     const heroStageVisible = useTransform(scrollY, [vh * 0.78, vh * 1.02], [1, 0]);
 
     useEffect(() => {
@@ -139,22 +138,8 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
           />
         </motion.div>
 
-        {/* ==================== HERO TITLE LAYER CLEARLY ABOVE 3D BOTTLE CAP (z-[12]) ==================== */}
-        <motion.div
-          style={{ opacity: heroTitleOpacity }}
-          className="hidden lg:flex fixed inset-x-0 top-[10.8vh] z-[12] flex-col items-center pointer-events-none select-none px-10 will-change-[opacity]"
-        >
-          <h1
-            className="font-serif font-light leading-[0.88] tracking-[0.03em] uppercase text-center whitespace-nowrap"
-            style={{
-              fontSize: 'clamp(4.4rem, 8.1vw, 8.0rem)',
-              color: '#FAF6F0',
-              textShadow: '0 6px 26px rgba(36, 26, 20, 0.16)',
-            }}
-          >
-            JAG &amp; HARRY&apos;S
-          </h1>
-        </motion.div>
+        {/* Accessible screen-reader page title (visual hero keeps the sunlit bottle unobstructed) */}
+        <h1 className="sr-only">JAG &amp; HARRY&apos;S Haute Parfumerie</h1>
 
         {/* Desktop Interactive 3D Drag Hitbox */}
         <div
@@ -349,18 +334,8 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
           </div>
 
           <div className="relative z-10 flex flex-col items-center w-full">
-            <h1
-              className="font-serif font-light leading-[0.9] tracking-[0.025em] uppercase whitespace-nowrap"
-              style={{
-                fontSize: 'clamp(2.45rem, 10.6vw, 3.85rem)',
-                color: '#FAF6F0',
-              }}
-            >
-              JAG &amp; HARRY&apos;S
-            </h1>
-
             {/* Layered Mobile Story Collage + Sculpted Transparent Bottle Cutout */}
-            <div className="mt-6 relative w-[320px] h-[272px] mx-auto">
+            <div className="mt-2 relative w-[320px] h-[272px] mx-auto">
               <div className="img-frame absolute left-1 top-3 w-[94px] aspect-[3/4] border border-[#F2EAE0]/85 -rotate-6 shadow-2xl z-0">
                 <img
                   src="/images/story-muse.jpg"
