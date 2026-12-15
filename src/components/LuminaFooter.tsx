@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { FacebookLogo, InstagramLogo, WhatsappLogo } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { SAME_DAY_DELIVERY_NOTE } from '../data/perfumes';
 
@@ -8,11 +7,67 @@ interface LuminaFooterProps {
   onOpenBag: () => void;
 }
 
+function InstagramBrandIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="w-[38px] h-[38px]" aria-hidden="true">
+      <defs>
+        <radialGradient id="jh-ig-grad-1" cx="30%" cy="107%" r="150%">
+          <stop offset="0%" stopColor="#fdf497" />
+          <stop offset="5%" stopColor="#fdf497" />
+          <stop offset="45%" stopColor="#fd5949" />
+          <stop offset="60%" stopColor="#d6249f" />
+          <stop offset="90%" stopColor="#285AEB" />
+        </radialGradient>
+      </defs>
+      <rect x="2" y="2" width="44" height="44" rx="11.5" fill="url(#jh-ig-grad-1)" />
+      <rect
+        x="11"
+        y="11"
+        width="26"
+        height="26"
+        rx="7"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
+      />
+      <circle cx="24" cy="24" r="6" fill="none" stroke="#FFFFFF" strokeWidth="3.2" />
+      <circle cx="31.5" cy="16.5" r="1.9" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+function FacebookBrandIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="w-[38px] h-[38px]" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" fill="#1877F2" />
+      <path
+        fill="#FFFFFF"
+        d="M32.56 30.36l.98-6.36h-6.1v-4.13c0-1.74.85-3.44 3.59-3.44h2.78v-5.42s-2.52-.43-4.93-.43c-5.03 0-8.32 3.05-8.32 8.57v4.85h-5.59v6.36h5.59v15.37a22.17 22.17 0 0 0 6.88 0V30.36h5.12z"
+      />
+    </svg>
+  );
+}
+
+function WhatsappBrandIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="w-[38px] h-[38px]" aria-hidden="true">
+      <path
+        fill="#25D366"
+        d="M24 2C11.85 2 2 11.85 2 24c0 3.88 1.01 7.66 2.94 11L2 46l11.27-2.95A21.9 21.9 0 0 0 24 46c12.15 0 22-9.85 22-22S36.15 2 24 2z"
+      />
+      <path
+        fill="#FFFFFF"
+        d="M34.97 30.88c-.46 1.29-2.66 2.47-3.68 2.62-.94.14-2.16.2-3.48-.22-.8-.26-1.83-.6-3.15-1.17-5.54-2.39-9.16-7.97-9.44-8.34-.27-.37-2.25-3-2.25-5.72 0-2.72 1.43-4.06 1.93-4.61.5-.55 1.1-.69 1.47-.69.37 0 .74.01 1.06.02.34.02.8-.13 1.25.95.46 1.1 1.56 3.82 1.7 4.1.14.28.23.6.05.97-.18.37-.28.6-.55.92-.28.32-.58.72-.83.97-.27.27-.56.57-.24 1.12.32.55 1.43 2.36 3.07 3.82 2.11 1.88 3.89 2.46 4.44 2.74.55.28.87.23 1.2-.14.32-.37 1.38-1.61 1.75-2.16.37-.55.74-.46 1.24-.28.51.18 3.22 1.52 3.77 1.8.55.28.92.41 1.06.64.14.23.14 1.34-.32 2.63z"
+      />
+    </svg>
+  );
+}
+
 // Placeholder social destinations (set href strings whenever live handles are ready)
 const SOCIAL_PLATFORMS = [
-  { id: 'instagram', label: 'Instagram', href: '', Icon: InstagramLogo },
-  { id: 'facebook', label: 'Facebook', href: '', Icon: FacebookLogo },
-  { id: 'whatsapp', label: 'WhatsApp', href: '', Icon: WhatsappLogo },
+  { id: 'instagram', label: 'Instagram', href: '', Icon: InstagramBrandIcon },
+  { id: 'facebook', label: 'Facebook', href: '', Icon: FacebookBrandIcon },
+  { id: 'whatsapp', label: 'WhatsApp', href: '', Icon: WhatsappBrandIcon },
 ] as const;
 
 /**
@@ -180,7 +235,7 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
         </p>
 
         <div className="flex flex-col items-start md:items-end gap-5 shrink-0">
-          <div aria-label="Social platforms" className="flex items-center gap-3">
+          <div aria-label="Social platforms" className="flex items-center gap-3.5">
             {SOCIAL_PLATFORMS.map(({ id, label, href, Icon }) => {
               const hasHref = href.trim().length > 0;
               return (
@@ -194,13 +249,9 @@ export function LuminaFooter({ onNavigateSection, onOpenBag }: LuminaFooterProps
                   onClick={(e) => {
                     if (!hasHref) e.preventDefault();
                   }}
-                  className="btn-tactile w-11 h-11 border inline-flex items-center justify-center transition-colors duration-200 hover:border-[#C9AE82] hover:text-[#E8D2AC]"
-                  style={{
-                    borderColor: 'rgba(245, 239, 231, 0.22)',
-                    color: 'rgba(250, 246, 240, 0.84)',
-                  }}
+                  className="btn-tactile w-12 h-12 inline-flex items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 drop-shadow-[0_6px_14px_rgba(0,0,0,0.38)]"
                 >
-                  <Icon size={19} weight="light" aria-hidden="true" />
+                  <Icon />
                 </a>
               );
             })}
