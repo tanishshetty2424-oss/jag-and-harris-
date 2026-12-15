@@ -309,12 +309,21 @@ export function GlobalBottleCanvas({
       const isRevealed = revealedRef.current || prefersReducedMotion;
 
       // Continuous aspect-aware responsive framing:
-      //   Desktop (aspect >= 1.12): portraitFactor = 0 -> exact original studio framing
-      //   Tablet (768x1024, aspect 0.75): portraitFactor ~0.56 -> grounded right on travertine rock
-      //   Phone (390x844, aspect 0.46): portraitFactor = 1.0 -> grounded right on travertine rock above floor bar
+      //   Desktop (>= 1024px): exact original studio framing on hero-stone-stage.jpg
+      //   Mobile & Tablet (< 1024px): exact inverse perspective projection locking the 3D bottle's
+      //   frosted glass foot & real contact shadow flush onto the 66.5% sunlit travertine rock plateau
       const portraitFactor = Math.max(0, Math.min(1, (1.12 - aspect) / 0.66));
-      const responsiveCamDist = choreo.cameraDist + portraitFactor * 13.4;
-      const responsivePosY = choreo.posY + portraitFactor * 1.16;
+      const responsiveCamDist = isMobile
+        ? choreo.cameraDist + portraitFactor * 13.4
+        : choreo.cameraDist;
+      const tanHalfFov = 0.249328; // tan(28deg / 2)
+      const mobileTargetCenterScreenY = 0.660;
+      const scrollDeltaY = choreo.posY - -0.28;
+      const mobileAnchoredPosY =
+        orbitRef.current.presetLookY -
+        (mobileTargetCenterScreenY - 0.5) * 2 * responsiveCamDist * tanHalfFov +
+        scrollDeltaY;
+      const responsivePosY = isMobile ? mobileAnchoredPosY : choreo.posY;
 
       const desiredPosX = isModal ? (isMobile ? 0 : -2.25) : choreo.posX;
       const desiredPosY = isModal

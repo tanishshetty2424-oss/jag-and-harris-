@@ -102,16 +102,43 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
         <motion.div
           aria-hidden="true"
           style={{ opacity: heroStageVisible }}
-          className="fixed inset-0 z-[4] pointer-events-none overflow-hidden bg-[#1C1510]"
+          className="fixed inset-0 z-[4] pointer-events-none overflow-hidden bg-[#150F0B]"
         >
+          {/* Desktop (>= 1024px): Original full-bleed sunlit plaster, travertine rock & corner roses */}
           <img
             src="./images/hero-stone-stage.jpg"
             alt=""
             loading="eager"
-            className="w-full h-full object-cover object-center -translate-y-[8.5%] scale-[1.18] lg:translate-y-0 lg:scale-100"
+            className="hidden lg:block w-full h-full object-cover object-center"
           />
 
-          {/* Editorial Vignette: crisp legibility on mobile floor & desktop edges while keeping warm sunlit wall bright */}
+          {/* Mobile & Tablet (< 1024px): Portrait sunlit plaster wall with diagonal golden window light rays */}
+          <img
+            src="./images/hero-wall-mobile.jpg"
+            alt=""
+            loading="eager"
+            className="lg:hidden w-full h-full object-cover object-center"
+          />
+
+          {/* Mobile & Tablet (< 1024px): Chiseled travertine rock pedestal locked at 66.5% viewport height
+              so the live 3D frosted bottle sits physically grounded right on the sunlit stone plateau */}
+          <img
+            src="./images/hero-rock-mobile.png"
+            alt=""
+            loading="eager"
+            className="lg:hidden absolute left-1/2 top-[66.5%] -translate-x-1/2 -translate-y-[22%] w-[94%] max-w-[400px] sm:max-w-[470px] md:max-w-[540px] h-auto select-none pointer-events-none"
+          />
+
+          {/* Grounded Contact Occlusion Shadow pinned right at the frosted glass foot (66.5% stone plateau) */}
+          <div
+            className="lg:hidden absolute left-1/2 top-[66.3%] -translate-x-1/2 -translate-y-1/2 w-[158px] sm:w-[190px] md:w-[228px] h-[18px] md:h-[22px] rounded-full blur-[5px]"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(12, 7, 5, 0.78) 0%, rgba(28, 12, 9, 0.46) 54%, rgba(12, 7, 5, 0) 100%)',
+            }}
+          />
+
+          {/* Editorial Vignette: crisp legibility on mobile floor & desktop edges while keeping warm sunlit wall & rock bright */}
           <div
             className="hidden lg:block absolute inset-0"
             style={{
@@ -123,7 +150,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
             className="lg:hidden absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(26, 19, 14, 0.42) 0%, rgba(26, 19, 14, 0.06) 20%, rgba(26, 19, 14, 0.04) 54%, rgba(20, 14, 10, 0.64) 72%, rgba(16, 11, 8, 0.90) 100%)',
+                'linear-gradient(180deg, rgba(22, 15, 11, 0.34) 0%, rgba(22, 15, 11, 0.0) 16%, rgba(22, 15, 11, 0.0) 68%, rgba(18, 12, 8, 0.68) 76%, rgba(14, 9, 6, 0.94) 85%, rgba(14, 9, 6, 0.98) 100%)',
             }}
           />
         </motion.div>
@@ -141,6 +168,26 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
                 'linear-gradient(128deg, rgba(255, 246, 232, 0.0) 34%, rgba(255, 246, 232, 0.13) 47%, rgba(255, 246, 232, 0.02) 55%, rgba(255, 246, 232, 0.16) 66%, rgba(36, 24, 16, 0.05) 75%, rgba(255, 246, 232, 0.11) 86%, rgba(36, 24, 16, 0.08) 100%)',
               mixBlendMode: 'soft-light',
             }}
+          />
+        </motion.div>
+
+        {/* ==================== MOBILE & TABLET SURROUNDING CRIMSON FOREGROUND ROSES (z-[17]) ==================== */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: heroStageVisible }}
+          className="lg:hidden fixed inset-0 z-[17] pointer-events-none overflow-hidden"
+        >
+          <img
+            src="./images/hero-rose-tl.png"
+            alt=""
+            loading="eager"
+            className="absolute -top-1 -left-1 w-[192px] sm:w-[235px] md:w-[288px] h-auto select-none pointer-events-none"
+          />
+          <img
+            src="./images/hero-rose-br.png"
+            alt=""
+            loading="eager"
+            className="absolute -bottom-2 -right-2 w-[202px] sm:w-[244px] md:w-[306px] h-auto select-none pointer-events-none opacity-95"
           />
         </motion.div>
 
@@ -203,7 +250,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
                 <div>
                   <p
                     className="font-serif text-[25px] sm:text-[27px] lg:text-[25px] font-light leading-none tracking-[0.10em] uppercase"
-                    style={{ color: '#FAF6F0' }}
+                    style={{ color: '#FAF6F0', textShadow: '0 2px 14px rgba(14, 9, 6, 0.72)' }}
                   >
                     {activePerfume.name}
                   </p>
@@ -223,7 +270,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
 
                 <span
                   className="font-serif italic text-[26px] sm:text-[28px] lg:text-[26px] font-light tracking-[0.03em] tabular-nums leading-none"
-                  style={{ color: '#F5EFE7' }}
+                  style={{ color: '#F5EFE7', textShadow: '0 2px 14px rgba(14, 9, 6, 0.72)' }}
                 >
                   {formatInr(defaultSize.price)}
                 </span>

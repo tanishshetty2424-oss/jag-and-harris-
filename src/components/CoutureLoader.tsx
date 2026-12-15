@@ -11,6 +11,10 @@ interface CoutureLoaderProps {
 function buildAssetManifest(): string[] {
   const urls = new Set<string>([
     './images/hero-stone-stage.jpg',
+    './images/hero-wall-mobile.jpg',
+    './images/hero-rock-mobile.png',
+    './images/hero-rose-tl.png',
+    './images/hero-rose-br.png',
     './images/story-muse.jpg',
     './images/story-rose-macro.jpg',
     './images/story-oud-wood.jpg',
