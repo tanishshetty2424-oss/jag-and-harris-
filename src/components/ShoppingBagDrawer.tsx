@@ -117,11 +117,10 @@ export function ShoppingBagDrawer({
         />
         <Drawer.Content
           aria-describedby={undefined}
-          className="fixed top-0 right-0 bottom-0 z-[85] w-full max-w-[460px] flex flex-col border-l outline-none"
+          className="fixed top-0 bottom-0 left-0 right-0 sm:left-auto z-[85] w-full sm:max-w-[460px] flex flex-col sm:border-l outline-none"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-hairline)',
-            boxShadow: 'var(--shadow-drawer)',
           }}
         >
           {/* Drawer Header */}

@@ -48,9 +48,7 @@ export function App() {
   const [bagMounted, setBagMounted] = useState(false);
   const [bagItems, setBagItems] = useState<BagItem[]>([]);
   const [revealed, setRevealed] = useState(false);
-  const [webglReady, setWebglReady] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
-  );
+  const [webglReady, setWebglReady] = useState(false);
 
   const handleWebglReady = useCallback(() => {
     setWebglReady(true);
@@ -125,34 +123,30 @@ export function App() {
 
     const ctx = gsap.context(() => {
       const choreo = choreographyRef.current;
-      const mm = gsap.matchMedia();
+      if (!stageRef.current) return;
 
-      mm.add('(min-width: 1024px)', () => {
-        if (!stageRef.current) return;
+      // Smooth curtain transition strictly from Hero -> Collections across ALL screen sizes
+      gsap.to(choreo, {
+        posY: 0.45,
+        scrollProgress: 0.12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#anchor-collection',
+          start: 'top 100%',
+          end: 'top 0%',
+          scrub: true,
+        },
+      });
 
-        // Smooth curtain transition strictly from Hero -> Collections (rest of page scrolls naturally)
-        gsap.to(choreo, {
-          posY: 0.45,
-          scrollProgress: 0.12,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#anchor-collection',
-            start: 'top 100%',
-            end: 'top 0%',
-            scrub: true,
-          },
-        });
-
-        gsap.to(choreo, {
-          opacity: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#anchor-collection',
-            start: 'top 42%',
-            end: 'top 6%',
-            scrub: true,
-          },
-        });
+      gsap.to(choreo, {
+        opacity: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#anchor-collection',
+          start: 'top 42%',
+          end: 'top 6%',
+          scrub: true,
+        },
       });
     });
 

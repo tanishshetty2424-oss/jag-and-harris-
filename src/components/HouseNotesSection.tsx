@@ -145,7 +145,7 @@ export function HouseNotesSection({
               animate={{ opacity: 1 }}
               exit={reduce ? undefined : { opacity: 0 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0 w-full h-full"
+              className="hidden lg:block absolute inset-0 w-full h-full"
             >
               <defs>
                 <linearGradient id={`petal-main-${current.id}`} x1="4%" y1="92%" x2="86%" y2="6%">
@@ -240,11 +240,11 @@ export function HouseNotesSection({
         </div>
 
         {/* Main 12-Column Editorial Content Stage */}
-        <div className="relative z-10 w-full max-w-[1380px] mx-auto px-5 sm:px-8 md:px-12 pt-16 lg:pt-24 pb-0">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        <div className="relative z-10 w-full max-w-[1380px] mx-auto px-6 sm:px-8 md:px-12 pt-24 pb-0">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
             {/* LEFT COLUMN: Sculptural Bottle Cutout Resting on Chiseled Travertine Pedestal */}
-            <div className="lg:col-span-5 relative flex flex-col items-center justify-end self-end min-h-[430px] sm:min-h-[540px] lg:min-h-[720px]">
-              <div className="relative w-full max-w-[460px] flex flex-col items-center justify-end">
+            <div className="lg:col-span-5 relative flex flex-col items-center justify-end self-end min-h-[330px] sm:min-h-[460px] lg:min-h-[720px]">
+              <div className="relative w-full max-w-[330px] sm:max-w-[420px] lg:max-w-[460px] flex flex-col items-center justify-end">
                 {/* Floating Pixel-Exact Bottle Cutout */}
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -253,13 +253,13 @@ export function HouseNotesSection({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={reduce ? undefined : { opacity: 0, y: -12, scale: 0.98 }}
                     transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative z-20 -mb-[38px] sm:-mb-[46px] flex justify-center"
+                    className="relative z-20 -mb-[30px] sm:-mb-[42px] lg:-mb-[46px] flex justify-center"
                   >
                     <img
                       src={current.cutoutImage}
                       alt={current.imageAlt}
                       loading="lazy"
-                      className="h-[340px] sm:h-[430px] lg:h-[490px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(24,14,10,0.22)]"
+                      className="h-[275px] sm:h-[370px] lg:h-[490px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(24,14,10,0.22)]"
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -279,12 +279,12 @@ export function HouseNotesSection({
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
-                  className="relative z-[5] w-[108%] max-w-[520px] h-auto object-contain select-none pointer-events-none"
+                  className="relative z-[5] w-[104%] sm:w-[106%] lg:w-[108%] max-w-[360px] sm:max-w-[440px] lg:max-w-[520px] h-auto object-contain select-none pointer-events-none"
                 />
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Pure Editorial Composition (Zero "EDITION 01" Kicker!) */}
+            {/* RIGHT COLUMN: Pure Editorial Composition (Centered & Airy on Mobile, Left-Aligned Editorial on Desktop) */}
             <div className="lg:col-span-7 pb-16 lg:pb-20 lg:pl-8 xl:pl-12">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -293,13 +293,13 @@ export function HouseNotesSection({
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduce ? undefined : { opacity: 0, y: -10 }}
                   transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex flex-col items-start"
+                  className="flex flex-col items-center text-center lg:items-start lg:text-left"
                 >
                   {/* Grand Editorial Title (No Edition Eyebrow Above!) */}
                   <h2
                     className="font-serif font-light uppercase leading-[0.88] tracking-[0.04em]"
                     style={{
-                      fontSize: 'clamp(3.6rem, 6.8vw, 6.2rem)',
+                      fontSize: 'clamp(3.15rem, 6.8vw, 6.2rem)',
                       color: '#241A14',
                     }}
                   >
@@ -310,7 +310,7 @@ export function HouseNotesSection({
                   <p
                     className="mt-2 font-serif italic font-light leading-[1.08]"
                     style={{
-                      fontSize: 'clamp(1.9rem, 3vw, 2.75rem)',
+                      fontSize: 'clamp(1.65rem, 3vw, 2.75rem)',
                       color: '#8C7254',
                     }}
                   >
@@ -318,7 +318,7 @@ export function HouseNotesSection({
                   </p>
 
                   {/* Three Floating Real Photographed Botanical Specimens with Hairline Dividers */}
-                  <div className="mt-10 sm:mt-12 w-full max-w-[660px] grid grid-cols-3 items-end">
+                  <div className="mt-9 sm:mt-12 w-full max-w-[660px] grid grid-cols-3 items-end">
                     {current.rawSpecimens.map((specimen, sIdx) => (
                       <div
                         key={`${current.id}-${specimen.label}`}
@@ -330,16 +330,16 @@ export function HouseNotesSection({
                           borderColor: 'rgba(36, 26, 20, 0.11)',
                         }}
                       >
-                        <div className="h-[88px] sm:h-[112px] w-full flex items-center justify-center">
+                        <div className="h-[82px] sm:h-[112px] w-full flex items-center justify-center">
                           <img
                             src={specimen.image}
                             alt={specimen.label}
                             loading="lazy"
-                            className="max-h-[84px] sm:max-h-[106px] max-w-[140px] w-auto object-contain transition-transform duration-500 ease-out group-hover/spec:-translate-y-1.5 group-hover/spec:scale-[1.05]"
+                            className="max-h-[76px] sm:max-h-[106px] max-w-[120px] sm:max-w-[140px] w-auto object-contain transition-transform duration-500 ease-out group-hover/spec:-translate-y-1.5 group-hover/spec:scale-[1.05]"
                           />
                         </div>
                         <span
-                          className="mt-3 font-sans text-[9.5px] sm:text-[10.5px] font-normal tracking-[0.20em] uppercase leading-snug"
+                          className="mt-3 font-sans text-[9px] sm:text-[10.5px] font-normal tracking-[0.16em] sm:tracking-[0.20em] uppercase leading-snug"
                           style={{ color: '#241A14' }}
                         >
                           {specimen.label}
@@ -348,10 +348,10 @@ export function HouseNotesSection({
                     ))}
                   </div>
 
-                  {/* Price (Consistent Italic Serif) + Bespoke Lacquer & Antique-Gold Shimmer "ADD TO BOUTIQUE" Button */}
-                  <div className="mt-11 sm:mt-12 flex flex-wrap items-center gap-6 sm:gap-8">
+                  {/* Single-Row Balanced Price + "ADD TO BOUTIQUE" Button (Zero Orphaned Divider on Mobile!) */}
+                  <div className="mt-10 sm:mt-12 flex flex-nowrap items-center justify-center lg:justify-start gap-4 sm:gap-8">
                     <span
-                      className="font-serif italic font-light text-[30px] sm:text-[34px] leading-none tracking-[0.03em] tabular-nums"
+                      className="font-serif italic font-light text-[26px] sm:text-[34px] leading-none tracking-[0.03em] tabular-nums whitespace-nowrap"
                       style={{ color: '#241A14' }}
                     >
                       {formatInr(defaultSize.price)}
@@ -359,16 +359,16 @@ export function HouseNotesSection({
 
                     <span
                       aria-hidden="true"
-                      className="w-px h-9"
+                      className="w-px h-8 sm:h-9 shrink-0"
                       style={{ backgroundColor: 'rgba(36, 26, 20, 0.18)' }}
                     />
 
                     <button
                       type="button"
                       onClick={handleAddToBoutique}
-                      className="btn-boutique-luxe group/cta min-h-[54px] px-9 sm:px-11 inline-flex items-center justify-center gap-3.5 font-sans text-[11px] font-medium tracking-[0.26em] uppercase cursor-pointer"
+                      className="btn-boutique-luxe group/cta min-h-[50px] sm:min-h-[54px] px-6 sm:px-11 inline-flex items-center justify-center gap-3 font-sans text-[10px] sm:text-[11px] font-medium tracking-[0.22em] sm:tracking-[0.26em] uppercase whitespace-nowrap cursor-pointer"
                     >
-                      <span className="relative z-10 flex items-center gap-3">
+                      <span className="relative z-10 flex items-center gap-2.5 sm:gap-3">
                         <span>{isConfirmed ? 'Added to Boutique' : 'Add to Boutique'}</span>
                         {isConfirmed ? (
                           <Check
@@ -391,11 +391,11 @@ export function HouseNotesSection({
                 </motion.div>
               </AnimatePresence>
 
-              {/* Minimal Numbered 01 .. 06 Italic Selector Bar (Centered cleanly beneath composition) */}
+              {/* Minimal Numbered 01 .. 06 Italic Selector Bar */}
               <div
                 role="tablist"
                 aria-label="Switch raw composition fragrance"
-                className="mt-14 sm:mt-16 w-full max-w-[660px] flex items-center justify-center sm:justify-start lg:pl-16 gap-1 sm:gap-3"
+                className="mt-11 sm:mt-16 w-full max-w-[660px] flex items-center justify-center lg:justify-start lg:pl-16 gap-1 sm:gap-3"
               >
                 {perfumes.map((p, idx) => {
                   const active = idx === selectedIdx;
@@ -443,40 +443,50 @@ export function HouseNotesSection({
       <section
         id="discovery"
         aria-label="La Collection Coffret"
-        className="relative z-[25] min-h-[680px] lg:min-h-[820px] flex items-center overflow-hidden"
+        className="relative z-[25] lg:min-h-[820px] flex flex-col lg:flex-row lg:items-center overflow-hidden"
         style={{
           backgroundColor: '#1C1510',
         }}
       >
-        <div className="relative w-full min-h-[680px] lg:min-h-[820px] flex items-center overflow-hidden">
-        {/* Full-Bleed Sunlit Espresso-Taupe Studio Coffret Photograph */}
+        <div className="relative w-full lg:min-h-[820px] flex flex-col lg:flex-row lg:items-center overflow-hidden">
+        {/* MOBILE & TABLET (< 1024px): Unobstructed Top Editorial Coffret Plate (Zero text colliding with vials!) */}
+        <div className="lg:hidden relative w-full aspect-[4/3] sm:aspect-[16/10] overflow-hidden select-none">
+          <img
+            src="./images/coffret-stage.jpg"
+            alt="Open JAG & HARRY'S La Collection Coffret holding six 10 mL glass vials on travertine stone"
+            loading="lazy"
+            className="w-full h-full object-cover object-[76%_46%]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-24"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(28, 21, 16, 0) 0%, rgba(28, 21, 16, 0.96) 100%)',
+            }}
+          />
+        </div>
+
+        {/* DESKTOP (>= 1024px): Full-Bleed Sunlit Espresso-Taupe Studio Coffret Photograph */}
         <motion.div
           aria-hidden="true"
           initial={reduce ? false : { scale: 1.045 }}
           whileInView={{ scale: 1 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute inset-0 pointer-events-none select-none"
+          className="hidden lg:block absolute inset-0 pointer-events-none select-none"
         >
           <img
             src="./images/coffret-stage.jpg"
             alt=""
             loading="lazy"
-            className="w-full h-full object-cover object-[72%_center] lg:object-center"
+            className="w-full h-full object-cover object-center"
           />
-          {/* Protective gradient + bottom espresso continuity feather into Footer (#1C1510) */}
           <div
-            className="hidden lg:block absolute inset-0"
+            className="absolute inset-0"
             style={{
               background:
                 'linear-gradient(95deg, rgba(28, 21, 16, 0.80) 0%, rgba(28, 21, 16, 0.44) 34%, rgba(28, 21, 16, 0.06) 62%, rgba(20, 14, 10, 0.14) 100%)',
-            }}
-          />
-          <div
-            className="lg:hidden absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(24, 17, 12, 0.76) 0%, rgba(24, 17, 12, 0.62) 56%, rgba(24, 17, 12, 0.48) 100%)',
             }}
           />
           <div
@@ -488,8 +498,8 @@ export function HouseNotesSection({
           />
         </motion.div>
 
-        {/* Left Editorial Lockup — Clean Heading (Zero Long Hyphen) + Interactive 6 Liquid Elixir Orbs */}
-        <div className="relative z-10 w-full max-w-[1380px] mx-auto px-5 sm:px-8 md:px-14 py-24 lg:py-28">
+        {/* Editorial Lockup (Clean Bottom Panel on Mobile, Full-Bleed Left Lockup on Desktop) */}
+        <div className="relative z-10 w-full max-w-[1380px] mx-auto px-6 sm:px-10 md:px-14 pt-4 pb-20 lg:py-28">
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -506,9 +516,9 @@ export function HouseNotesSection({
 
             {/* Monumental Flowing Italic Serif "Coffret" */}
             <h3
-              className="mt-3 font-serif italic font-light leading-[0.94] tracking-[-0.01em]"
+              className="mt-2.5 lg:mt-3 font-serif italic font-light leading-[0.94] tracking-[-0.01em]"
               style={{
-                fontSize: 'clamp(4.4rem, 7.6vw, 7.4rem)',
+                fontSize: 'clamp(3.8rem, 7.6vw, 7.4rem)',
                 color: '#FAF6F0',
                 textShadow: '0 10px 34px rgba(18, 12, 8, 0.34)',
               }}
@@ -518,14 +528,14 @@ export function HouseNotesSection({
 
             {/* SIX CREATIONS x 10 ML */}
             <p
-              className="mt-6 font-sans text-[11px] font-light tracking-[0.34em] uppercase"
+              className="mt-5 lg:mt-6 font-sans text-[10.5px] lg:text-[11px] font-light tracking-[0.34em] uppercase"
               style={{ color: 'rgba(245, 239, 231, 0.86)' }}
             >
               Six Creations &times; 10 mL
             </p>
 
             {/* Six Interactive Glowing Liquid-Elixir Jewel Orbs */}
-            <div className="mt-5">
+            <div className="mt-4 lg:mt-5">
               <div
                 role="group"
                 aria-label="Six fragrances included inside La Collection Coffret"
@@ -586,10 +596,10 @@ export function HouseNotesSection({
               </div>
             </div>
 
-            {/* Price (Consistent Italic Serif) + Warm Cream "ACQUIRE COFFRET ->" Luxury CTA */}
-            <div className="mt-6 flex flex-wrap items-center gap-6">
+            {/* Single-Row Balanced Price + Warm Cream "ACQUIRE COFFRET ->" Luxury CTA */}
+            <div className="mt-5 lg:mt-6 flex flex-nowrap items-center gap-4 sm:gap-6">
               <span
-                className="font-serif italic font-light text-[28px] sm:text-[31px] leading-none tracking-[0.03em] tabular-nums"
+                className="font-serif italic font-light text-[26px] sm:text-[31px] leading-none tracking-[0.03em] tabular-nums whitespace-nowrap"
                 style={{ color: '#FAF6F0' }}
               >
                 {formatInr(DISCOVERY_COFFRET.price)}
@@ -597,14 +607,14 @@ export function HouseNotesSection({
 
               <span
                 aria-hidden="true"
-                className="w-px h-9"
+                className="w-px h-8 sm:h-9 shrink-0"
                 style={{ backgroundColor: 'rgba(245, 239, 231, 0.28)' }}
               />
 
               <button
                 type="button"
                 onClick={handleAcquireCoffret}
-                className="btn-tactile relative overflow-hidden min-h-[48px] px-7 sm:px-8 inline-flex items-center gap-3.5 font-sans text-[10.5px] font-medium tracking-[0.26em] uppercase hover:bg-[#FFFFFF]"
+                className="btn-tactile relative overflow-hidden min-h-[48px] px-6 sm:px-8 inline-flex items-center gap-3 font-sans text-[10px] sm:text-[10.5px] font-medium tracking-[0.22em] sm:tracking-[0.26em] uppercase whitespace-nowrap hover:bg-[#FFFFFF]"
                 style={{
                   backgroundColor: '#F2E9DC',
                   color: '#241A14',

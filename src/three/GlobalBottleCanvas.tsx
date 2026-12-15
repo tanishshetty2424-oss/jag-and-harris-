@@ -250,6 +250,7 @@ export function GlobalBottleCanvas({
 
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
     const onResize = () => {
       const w = window.innerWidth;
@@ -301,8 +302,19 @@ export function GlobalBottleCanvas({
 
       const choreo = choreographyRef.current;
       const isModal = modeRef.current === 'modal';
-      const isMobile = window.innerWidth < 1024;
+      const vw = window.innerWidth;
+      const vh = Math.max(window.innerHeight, 1);
+      const aspect = vw / vh;
+      const isMobile = vw < 1024;
       const isRevealed = revealedRef.current || prefersReducedMotion;
+
+      // Continuous aspect-aware responsive framing:
+      //   Desktop (aspect >= 1.12): portraitFactor = 0 -> exact original studio framing
+      //   Tablet (768x1024, aspect 0.75): portraitFactor ~0.56 -> grounded right on travertine rock
+      //   Phone (390x844, aspect 0.46): portraitFactor = 1.0 -> grounded right on travertine rock above floor bar
+      const portraitFactor = Math.max(0, Math.min(1, (1.12 - aspect) / 0.66));
+      const responsiveCamDist = choreo.cameraDist + portraitFactor * 13.4;
+      const responsivePosY = choreo.posY + portraitFactor * 1.16;
 
       const desiredPosX = isModal ? (isMobile ? 0 : -2.25) : choreo.posX;
       const desiredPosY = isModal
@@ -310,15 +322,15 @@ export function GlobalBottleCanvas({
           ? 2.2
           : 0.08
         : isRevealed
-        ? choreo.posY
-        : choreo.posY - 1.1;
+        ? responsivePosY
+        : responsivePosY - 1.1;
       const desiredCamDist = isModal
         ? isMobile
           ? 30.8
           : 27.6
         : isRevealed
-        ? orbitRef.current.presetCamDist ?? choreo.cameraDist
-        : choreo.cameraDist + 2.8;
+        ? orbitRef.current.presetCamDist ?? responsiveCamDist
+        : responsiveCamDist + 2.8;
       const desiredLookY = isModal ? 5.05 : orbitRef.current.presetLookY;
       const desiredCapLift = isModal
         ? orbitRef.current.manualCapLift
@@ -327,7 +339,7 @@ export function GlobalBottleCanvas({
         : Math.max(choreo.capLift, orbitRef.current.manualCapLift);
       const desiredOpacity = isModal
         ? 1
-        : isMobile || modeRef.current === 'hidden'
+        : modeRef.current === 'hidden'
         ? 0
         : choreo.opacity;
 
@@ -393,7 +405,9 @@ export function GlobalBottleCanvas({
         timeSec,
         px,
         py,
-        !isModal && !isMobile
+        !isModal,
+        aspect,
+        currPosY + 0.28
       );
 
       // Diagonal golden sunlight key from upper-right matching the hero stone wall shafts
@@ -495,6 +509,7 @@ export function GlobalBottleCanvas({
       cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScrollSlosh);
 
@@ -511,7 +526,7 @@ export function GlobalBottleCanvas({
     };
   }, [choreographyRef, orbitRef]);
 
-  const zIndexClass = interactiveMode === 'modal' ? 'z-[75]' : 'z-[15] hidden lg:block';
+  const zIndexClass = interactiveMode === 'modal' ? 'z-[75]' : 'z-[15]';
 
   return (
     <div

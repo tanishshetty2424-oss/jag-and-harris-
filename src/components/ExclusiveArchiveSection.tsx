@@ -61,6 +61,7 @@ export function ExclusiveArchiveSection({
 
   const count = perfumes.length;
   const wrapIndex = useCallback((idx: number) => ((idx % count) + count) % count, [count]);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleSelectFamily = (family: 'All' | ScentFamily) => {
     setSelectedFamily(family);
@@ -173,10 +174,10 @@ export function ExclusiveArchiveSection({
         </svg>
       </div>
 
-      <div className="curtain-inner-collection relative z-10 w-full max-w-[1340px] mx-auto px-5 sm:px-8 md:px-12 will-change-transform">
-        {/* Single-Line Architectural Scent-Family Filter Bar */}
+      <div className="curtain-inner-collection relative z-10 w-full max-w-[1340px] mx-auto px-6 sm:px-8 md:px-12 will-change-transform">
+        {/* Single-Line Architectural Scent-Family Filter Bar (True Alpha Right-Edge Fade on Mobile!) */}
         <div
-          className="border-b pb-3 overflow-x-auto"
+          className="border-b pb-3 overflow-x-auto snap-x snap-mandatory mobile-scroll-fade"
           style={{
             borderColor: 'rgba(36, 26, 20, 0.12)',
             scrollbarWidth: 'none',
@@ -185,7 +186,7 @@ export function ExclusiveArchiveSection({
           <div
             role="tablist"
             aria-label="Filter fragrances by scent family"
-            className="flex flex-nowrap items-center justify-between gap-2 min-w-max"
+            className="flex flex-nowrap items-center justify-between gap-2 min-w-max pr-10 lg:pr-0"
           >
             {FILTER_FAMILIES.map((family, idx) => {
               const active = selectedFamily === family.value;
@@ -196,7 +197,7 @@ export function ExclusiveArchiveSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelectFamily(family.value)}
-                  className="relative min-h-[44px] px-4 lg:px-5 inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-[10.5px] font-normal tracking-[0.22em] uppercase transition-colors duration-200 cursor-pointer"
+                  className="snap-start relative min-h-[44px] px-4 lg:px-5 inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-[10.5px] font-normal tracking-[0.22em] uppercase transition-colors duration-200 cursor-pointer"
                   style={{
                     color: active ? '#FAF6F0' : '#3C322A',
                   }}
@@ -431,8 +432,24 @@ export function ExclusiveArchiveSection({
             })}
           </div>
 
-          {/* MOBILE SINGLE-CARD SMOOTH SLIDE SHOWCASE (< 1024px) */}
-          <div className="lg:hidden relative max-w-[420px] mx-auto overflow-hidden">
+          {/* MOBILE & TABLET SINGLE-CARD SMOOTH SWIPE SHOWCASE (< 1024px) */}
+          <div
+            className="lg:hidden relative max-w-[368px] sm:max-w-[440px] mx-auto overflow-hidden"
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              touchStartRef.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchEnd={(e) => {
+              const start = touchStartRef.current;
+              touchStartRef.current = null;
+              if (!start || !e.changedTouches[0]) return;
+              const dx = e.changedTouches[0].clientX - start.x;
+              const dy = e.changedTouches[0].clientY - start.y;
+              if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+                handleStep(dx < 0 ? 1 : -1);
+              }
+            }}
+          >
             <AnimatePresence mode="wait" initial={false}>
               <motion.article
                 key={activeMobilePerfume.id}

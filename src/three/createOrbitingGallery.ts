@@ -7,7 +7,9 @@ export interface OrbitingGalleryHandles {
     timeSec: number,
     pointerX: number,
     pointerY: number,
-    visible: boolean
+    visible: boolean,
+    viewportAspect?: number,
+    stageYOffset?: number
   ) => void;
   dispose: () => void;
 }
@@ -277,13 +279,21 @@ export function createOrbitingGallery(loader: THREE.TextureLoader): OrbitingGall
     timeSec: number,
     pointerX: number,
     pointerY: number,
-    visible: boolean
+    visible: boolean,
+    viewportAspect = 1.6,
+    stageYOffset = 0
   ) => {
     const p = Math.max(0, Math.min(1, scrollProgress));
-    // Fade cards smoothly away as Beat 2 ("Mastery of Scent.") enters so text is 100% uncluttered
+    // Fade cards smoothly away as Hero exits
     const cardFade = Math.max(0, Math.min(1, 1 - (p - 0.10) / 0.22));
     group.visible = visible && cardFade > 0.01;
     if (!group.visible) return;
+
+    // On portrait phones/tablets, gently tuck the 5 archival prints inward & track vertical bottle placement
+    // while keeping desktop (>= 1.1 aspect) 100% pixel-identical!
+    const compact = Math.max(0, Math.min(1, (1.1 - viewportAspect) / 0.65));
+    const xSpread = 1 - 0.30 * compact;
+    const cardScale = 1 - 0.17 * compact;
 
     const bottleShadowFade = Math.max(0, 1 - p * 4.5);
     shadowMat.opacity = 0.95 * cardFade;
@@ -300,8 +310,8 @@ export function createOrbitingGallery(loader: THREE.TextureLoader): OrbitingGall
       const bobY = Math.sin(timeSec * spec.orbitSpeed + spec.phase) * 0.1;
       const bobX = Math.cos(timeSec * (spec.orbitSpeed * 0.8) + spec.phase) * 0.07;
 
-      const baseX = spec.heroPos[0] + spec.scatterOffset[0] * scatterEase;
-      const baseY = spec.heroPos[1] + spec.scatterOffset[1] * scatterEase;
+      const baseX = spec.heroPos[0] * xSpread + spec.scatterOffset[0] * scatterEase;
+      const baseY = spec.heroPos[1] + stageYOffset + spec.scatterOffset[1] * scatterEase;
       const baseZ = spec.heroPos[2] + spec.scatterOffset[2] * scatterEase;
 
       const cosA = Math.cos(swirlAngle * (i % 2 === 0 ? 1 : -0.7));
@@ -314,6 +324,7 @@ export function createOrbitingGallery(loader: THREE.TextureLoader): OrbitingGall
         baseY + bobY + pointerY * (spec.parallaxDepth * 0.55),
         rotZ
       );
+      pivot.scale.setScalar(cardScale);
 
       pivot.rotation.y = -rotX * 0.025 + pointerX * 0.075;
       pivot.rotation.x = pointerY * -0.05;
