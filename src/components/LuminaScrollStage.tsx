@@ -106,7 +106,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
           className="hidden lg:block fixed inset-0 z-[4] pointer-events-none overflow-hidden bg-[#1C1510]"
         >
           <img
-            src="/images/hero-stone-stage.jpg"
+            src="./images/hero-stone-stage.jpg"
             alt=""
             loading="eager"
             className="w-full h-full object-cover object-center"
@@ -319,7 +319,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
         <div className="lg:hidden relative z-[20] pt-28 pb-14 px-5 flex flex-col items-center text-center overflow-hidden">
           <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none">
             <img
-              src="/images/hero-stone-stage.jpg"
+              src="./images/hero-stone-stage.jpg"
               alt=""
               loading="eager"
               className="w-full h-full object-cover object-center opacity-85"
@@ -338,7 +338,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
             <div className="mt-2 relative w-[320px] h-[272px] mx-auto">
               <div className="img-frame absolute left-1 top-3 w-[94px] aspect-[3/4] border border-[#F2EAE0]/85 -rotate-6 shadow-2xl z-0">
                 <img
-                  src="/images/story-muse.jpg"
+                  src="./images/story-muse.jpg"
                   alt="Warm sepia editorial campaign muse"
                   loading="eager"
                   className="w-full h-full object-cover"
@@ -346,7 +346,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
               </div>
               <div className="img-frame absolute left-0 bottom-7 w-[82px] aspect-[4/3] border border-[#F2EAE0]/90 -rotate-12 shadow-2xl z-[2]">
                 <img
-                  src="/images/story-rose-macro.jpg"
+                  src="./images/story-rose-macro.jpg"
                   alt="Macro deep red velvet rose petals"
                   loading="eager"
                   className="w-full h-full object-cover"
@@ -354,7 +354,7 @@ export const LuminaScrollStage = forwardRef<HTMLElement, LuminaScrollStageProps>
               </div>
               <div className="img-frame absolute right-1 top-5 w-[94px] aspect-[3/4] border border-[#F2EAE0]/85 rotate-6 shadow-2xl z-0">
                 <img
-                  src="/images/story-archway.jpg"
+                  src="./images/story-archway.jpg"
                   alt="Ornate carved sandstone arched passage"
                   loading="eager"
                   className="w-full h-full object-cover"

@@ -29,7 +29,7 @@ interface StoryCardSpec {
 const STORY_CARDS: StoryCardSpec[] = [
   // 1. Upper-Left: Warm sepia chiaroscuro Muse portrait (behind Rose Petals)
   {
-    url: '/images/story-muse.jpg',
+    url: './images/story-muse.jpg',
     width: 3.36,
     height: 4.26,
     heroPos: [-4.12, 5.12, -2.05],
@@ -41,7 +41,7 @@ const STORY_CARDS: StoryCardSpec[] = [
   },
   // 2. Mid-Left Foreground: Macro deep-crimson velvety rose petals (overlapping Muse & Wood)
   {
-    url: '/images/story-rose-macro.jpg',
+    url: './images/story-rose-macro.jpg',
     width: 2.94,
     height: 2.54,
     heroPos: [-5.48, 3.16, -1.25],
@@ -53,7 +53,7 @@ const STORY_CARDS: StoryCardSpec[] = [
   },
   // 3. Lower-Left Background: Smooth directional dark walnut/oud wood grain (tucked behind Rose)
   {
-    url: '/images/story-oud-wood.jpg',
+    url: './images/story-oud-wood.jpg',
     width: 3.04,
     height: 2.64,
     heroPos: [-3.54, 1.80, -2.42],
@@ -65,7 +65,7 @@ const STORY_CARDS: StoryCardSpec[] = [
   },
   // 4. Upper-Right Foreground: Single ornate carved sandstone arched passage
   {
-    url: '/images/story-archway.jpg',
+    url: './images/story-archway.jpg',
     width: 3.14,
     height: 3.96,
     heroPos: [4.16, 5.22, -1.35],
@@ -77,7 +77,7 @@ const STORY_CARDS: StoryCardSpec[] = [
   },
   // 5. Lower-Right Background: Darker moody charcoal-sepia desert dunes (tucked behind Archway)
   {
-    url: '/images/story-dunes.jpg',
+    url: './images/story-dunes.jpg',
     width: 3.16,
     height: 2.74,
     heroPos: [3.72, 2.22, -2.18],

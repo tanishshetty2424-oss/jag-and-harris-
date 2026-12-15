@@ -10,15 +10,15 @@ interface CoutureLoaderProps {
 // Deduplicated manifest of every real editorial photograph, cutout, and botanical plate used across the storefront
 function buildAssetManifest(): string[] {
   const urls = new Set<string>([
-    '/images/hero-stone-stage.jpg',
-    '/images/story-muse.jpg',
-    '/images/story-rose-macro.jpg',
-    '/images/story-oud-wood.jpg',
-    '/images/story-archway.jpg',
-    '/images/story-dunes.jpg',
-    '/images/raw-stone-pedestal.png',
-    '/images/coffret-stage.jpg',
-    '/images/silk-refraction.jpg',
+    './images/hero-stone-stage.jpg',
+    './images/story-muse.jpg',
+    './images/story-rose-macro.jpg',
+    './images/story-oud-wood.jpg',
+    './images/story-archway.jpg',
+    './images/story-dunes.jpg',
+    './images/raw-stone-pedestal.png',
+    './images/coffret-stage.jpg',
+    './images/silk-refraction.jpg',
   ]);
 
   for (const perfume of PERFUMES) {

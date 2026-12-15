@@ -190,8 +190,8 @@ export function HouseNotesSection({
               <image
                 href={
                   current.id === 'reve-blanc' || current.id === 'lueur-blanche'
-                    ? '/images/silk-refraction.jpg'
-                    : '/images/story-rose-macro.jpg'
+                    ? './images/silk-refraction.jpg'
+                    : './images/story-rose-macro.jpg'
                 }
                 x="-40"
                 y="-40"
@@ -209,7 +209,7 @@ export function HouseNotesSection({
                 fill={`url(#petal-fold-${current.id})`}
               />
               <image
-                href="/images/story-rose-macro.jpg"
+                href="./images/story-rose-macro.jpg"
                 x="-60"
                 y="240"
                 width="340"
@@ -275,7 +275,7 @@ export function HouseNotesSection({
 
                 {/* Real Chiseled Travertine Rock Pedestal (Pure Cutout, Zero Rectangular Box!) */}
                 <img
-                  src="/images/raw-stone-pedestal.png"
+                  src="./images/raw-stone-pedestal.png"
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
@@ -459,7 +459,7 @@ export function HouseNotesSection({
           className="absolute inset-0 pointer-events-none select-none"
         >
           <img
-            src="/images/coffret-stage.jpg"
+            src="./images/coffret-stage.jpg"
             alt=""
             loading="lazy"
             className="w-full h-full object-cover object-[72%_center] lg:object-center"

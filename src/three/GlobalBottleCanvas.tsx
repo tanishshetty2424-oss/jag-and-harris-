@@ -112,22 +112,22 @@ export function GlobalBottleCanvas({
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const textureLoader = new THREE.TextureLoader();
 
-    const knurlNormal = textureLoader.load('/textures/swiss_knurl_normal.png');
+    const knurlNormal = textureLoader.load('./textures/swiss_knurl_normal.png');
     knurlNormal.wrapS = THREE.RepeatWrapping;
     knurlNormal.wrapT = THREE.RepeatWrapping;
     knurlNormal.repeat.set(3.8, 1.85);
 
-    const knurlRoughness = textureLoader.load('/textures/swiss_knurl_roughness.png');
+    const knurlRoughness = textureLoader.load('./textures/swiss_knurl_roughness.png');
     knurlRoughness.wrapS = THREE.RepeatWrapping;
     knurlRoughness.wrapT = THREE.RepeatWrapping;
     knurlRoughness.repeat.set(3.8, 1.85);
 
-    const frostNormal = textureLoader.load('/textures/satin_frost_normal.png');
+    const frostNormal = textureLoader.load('./textures/satin_frost_normal.png');
     frostNormal.wrapS = THREE.RepeatWrapping;
     frostNormal.wrapT = THREE.RepeatWrapping;
     frostNormal.repeat.set(8.0, 8.0);
 
-    const frostRoughness = textureLoader.load('/textures/satin_frost_roughness.png');
+    const frostRoughness = textureLoader.load('./textures/satin_frost_roughness.png');
     frostRoughness.wrapS = THREE.RepeatWrapping;
     frostRoughness.wrapT = THREE.RepeatWrapping;
     frostRoughness.repeat.set(8.0, 8.0);

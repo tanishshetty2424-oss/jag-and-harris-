@@ -44,7 +44,7 @@ const result = await build({
   splitting: true,
   target: ['es2020'],
   outdir: assetsDir,
-  publicPath: '/assets',
+  publicPath: './',
   loader: {
     '.woff2': 'file',
     '.woff': 'file',
@@ -64,14 +64,14 @@ let entryCss = '';
 for (const [file, info] of Object.entries(result.metafile.outputs)) {
   const norm = file.replace(/\\/g, '/');
   if (info.entryPoint === 'src/main.tsx' && norm.endsWith('.js')) {
-    entryJs = '/' + norm.replace(/^dist\//, '');
+    entryJs = './' + norm.replace(/^dist\//, '');
   }
   if (norm.startsWith('dist/assets/main-') && norm.endsWith('.css')) {
-    entryCss = '/' + norm.replace(/^dist\//, '');
+    entryCss = './' + norm.replace(/^dist\//, '');
   }
 }
 
-// 4. Write dist/index.html referencing exact content-hashed assets (zero stale browser/CDN cache!)
+// 4. Write dist/index.html referencing relative content-hashed assets (works on root / AND GitHub Pages /jag-and-harris-/!)
 const html = `<!doctype html>
 <html lang="en">
   <head>
@@ -82,8 +82,8 @@ const html = `<!doctype html>
       content="JAG &amp; HARRY'S Haute Parfumerie. Discover Ayzor Turkish Oud, Qayra Adae Bloom, R&ecirc;ve Blanc, Lueur Blanche, Secret d'Amour, and Velours Noir. Order now and get delivered today."
     />
     <title>JAG &amp; HARRY'S | Haute Parfumerie</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/assets/${twCssFilename}" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./assets/${twCssFilename}" />
     ${entryCss ? `<link rel="stylesheet" href="${entryCss}" />` : ''}
   </head>
   <body>
@@ -94,6 +94,8 @@ const html = `<!doctype html>
 `;
 
 fs.writeFileSync(path.join(distDir, 'index.html'), html, 'utf8');
+// Ensure GitHub Pages serves static assets directly without Jekyll processing
+fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
 
 // Print compact bundle report
 for (const [file, info] of Object.entries(result.metafile.outputs)) {

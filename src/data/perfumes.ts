@@ -101,9 +101,9 @@ export const PERFUMES: PerfumeProduct[] = [
     tagline: 'Smoked Turkish oud layered over crimson saffron, damask rose, and dark amber.',
     description:
       'Our flagship extrait opens with spiced Kashmiri saffron and crushed crimson rose before settling into rich aged Turkish oud, sacred incense resin, and warm smoked leather.',
-    image: '/images/bottle-elixir.jpg',
-    boutiqueImage: '/images/boutique-ayzor.jpg',
-    cutoutImage: '/images/cutout-ayzor.png',
+    image: './images/bottle-elixir.jpg',
+    boutiqueImage: './images/boutique-ayzor.jpg',
+    cutoutImage: './images/cutout-ayzor.png',
     rawPalette: {
       ribbonPrimary: '#7C0E18',
       ribbonSecondary: '#C84C54',
@@ -111,9 +111,9 @@ export const PERFUMES: PerfumeProduct[] = [
       causticRgba: 'rgba(156, 20, 32, 0.34)',
     },
     rawSpecimens: [
-      { label: 'Kashmiri Saffron', image: '/images/note-saffron.png' },
-      { label: 'Aged Turkish Oud', image: '/images/note-oud.png' },
-      { label: 'Olibanum Resin', image: '/images/note-resin.png' },
+      { label: 'Kashmiri Saffron', image: './images/note-saffron.png' },
+      { label: 'Aged Turkish Oud', image: './images/note-oud.png' },
+      { label: 'Olibanum Resin', image: './images/note-resin.png' },
     ],
     imageAlt:
       'AYZOR Turkish Oud in a satin-frosted crimson bottle with an 18k diamond-knurled gold cap',
@@ -191,9 +191,9 @@ export const PERFUMES: PerfumeProduct[] = [
     tagline: 'Luminous Adae rose petals, white peach nectar, and sheer cashmere musk.',
     description:
       'Radiant and unapologetically graceful. Sun-warmed white peach and Italian bergamot melt into velvety Adae bloom petals, jasmine sambac, and a whisper of vanilla cashmere.',
-    image: '/images/bottle-qayra.jpg',
-    boutiqueImage: '/images/boutique-qayra.jpg',
-    cutoutImage: '/images/cutout-qayra.png',
+    image: './images/bottle-qayra.jpg',
+    boutiqueImage: './images/boutique-qayra.jpg',
+    cutoutImage: './images/cutout-qayra.png',
     rawPalette: {
       ribbonPrimary: '#8E253D',
       ribbonSecondary: '#D47B8E',
@@ -201,9 +201,9 @@ export const PERFUMES: PerfumeProduct[] = [
       causticRgba: 'rgba(168, 42, 72, 0.30)',
     },
     rawSpecimens: [
-      { label: 'Adae Rose Bloom', image: '/images/note-rose.png' },
-      { label: 'White Peach Nectar', image: '/images/note-iris-blossom.png' },
-      { label: 'Vanilla Orchid', image: '/images/note-amber.png' },
+      { label: 'Adae Rose Bloom', image: './images/note-rose.png' },
+      { label: 'White Peach Nectar', image: './images/note-iris-blossom.png' },
+      { label: 'Vanilla Orchid', image: './images/note-amber.png' },
     ],
     imageAlt:
       'QAYRA Adae Bloom in a satin-frosted rose-garnet bottle with a brushed champagne-gold cap',
@@ -281,9 +281,9 @@ export const PERFUMES: PerfumeProduct[] = [
     tagline: 'Florentine iris butter, crisp pear skin, and unmistakable skin-warm amber.',
     description:
       'Composed to turn heads quietly the moment you enter a room. Luminous white pear and Florentine orris butter glide into spun ambrette seed, golden ambrox, and toasted sandalwood milk.',
-    image: '/images/bottle-albatre.jpg',
-    boutiqueImage: '/images/boutique-reve.jpg',
-    cutoutImage: '/images/cutout-reve.png',
+    image: './images/bottle-albatre.jpg',
+    boutiqueImage: './images/boutique-reve.jpg',
+    cutoutImage: './images/cutout-reve.png',
     rawPalette: {
       ribbonPrimary: '#A58656',
       ribbonSecondary: '#D8C29E',
@@ -291,9 +291,9 @@ export const PERFUMES: PerfumeProduct[] = [
       causticRgba: 'rgba(182, 150, 96, 0.28)',
     },
     rawSpecimens: [
-      { label: 'Florentine Orris', image: '/images/note-iris-blossom.png' },
-      { label: 'Golden Ambrox', image: '/images/note-resin.png' },
-      { label: 'Sandalwood Milk', image: '/images/note-oud.png' },
+      { label: 'Florentine Orris', image: './images/note-iris-blossom.png' },
+      { label: 'Golden Ambrox', image: './images/note-resin.png' },
+      { label: 'Sandalwood Milk', image: './images/note-oud.png' },
     ],
     imageAlt:
       'RÊVE BLANC Main Character in a satin-frosted champagne-ivory bottle with a polished silver cap',
@@ -371,9 +371,9 @@ export const PERFUMES: PerfumeProduct[] = [
     tagline: 'Crushed glacier mint, Mediterranean sea salt, and crisp driftwood cedar.',
     description:
       'Pure coastal clarity bottled for scorching afternoons and crisp mornings. Wild sea mist, Calabrian lemon, and frosted mint glide over aromatic lavender, blue sage, and clean white cedar.',
-    image: '/images/bottle-lueur.jpg',
-    boutiqueImage: '/images/boutique-lueur.jpg',
-    cutoutImage: '/images/cutout-lueur.png',
+    image: './images/bottle-lueur.jpg',
+    boutiqueImage: './images/boutique-lueur.jpg',
+    cutoutImage: './images/cutout-lueur.png',
     rawPalette: {
       ribbonPrimary: '#24586E',
       ribbonSecondary: '#7EAAB8',
@@ -381,9 +381,9 @@ export const PERFUMES: PerfumeProduct[] = [
       causticRgba: 'rgba(38, 108, 138, 0.28)',
     },
     rawSpecimens: [
-      { label: 'Sea Salt Mist', image: '/images/note-sea-crystal.png' },
-      { label: 'Blue Coastal Sage', image: '/images/note-green-leaf.png' },
-      { label: 'White Cedar', image: '/images/note-oud.png' },
+      { label: 'Sea Salt Mist', image: './images/note-sea-crystal.png' },
+      { label: 'Blue Coastal Sage', image: './images/note-green-leaf.png' },
+      { label: 'White Cedar', image: './images/note-oud.png' },
     ],
     imageAlt:
       'LUEUR BLANCHE Cool Water in a satin-frosted oceanic slate-blue bottle with a brushed platinum cap',
@@ -461,9 +461,9 @@ export const PERFUMES: PerfumeProduct[] = [
     tagline: 'Crushed green fig leaf, forbidden orchard pear, and velvet oakmoss.',
     description:
       'A lush hidden garden after summer rain. Dewy green fig leaf and crisp orchard apple open onto wild honeysuckle, blackcurrant bud, and sensual mossy cedarwood.',
-    image: '/images/bottle-sylve.jpg',
-    boutiqueImage: '/images/boutique-secret.jpg',
-    cutoutImage: '/images/cutout-secret.png',
+    image: './images/bottle-sylve.jpg',
+    boutiqueImage: './images/boutique-secret.jpg',
+    cutoutImage: './images/cutout-secret.png',
     rawPalette: {
       ribbonPrimary: '#1D4D33',
       ribbonSecondary: '#669B79',
@@ -471,9 +471,9 @@ export const PERFUMES: PerfumeProduct[] = [
       causticRgba: 'rgba(32, 92, 58, 0.28)',
     },
     rawSpecimens: [
-      { label: 'Green Fig Leaf', image: '/images/note-green-leaf.png' },
-      { label: 'Damask Rose', image: '/images/note-rose.png' },
-      { label: 'Sensual Amber', image: '/images/note-resin.png' },
+      { label: 'Green Fig Leaf', image: './images/note-green-leaf.png' },
+      { label: 'Damask Rose', image: './images/note-rose.png' },
+      { label: 'Sensual Amber', image: './images/note-resin.png' },
     ],
     imageAlt:
       "SECRET D'AMOUR Eden Secret in a satin-frosted emerald botanical bottle with a champagne-gold cap",
@@ -551,9 +551,9 @@ export const PERFUMES: PerfumeProduct[] = [
     tagline: 'Toasted marshmallow cloud, dark roasted tonka, and smoked Madagascar vanilla.',
     description:
       'Decadent, dark, and irresistibly plush. Whipped toasted marshmallow and black cherry liqueur melt over roasted tonka bean, dark cacao, and velvety smoked vanilla.',
-    image: '/images/bottle-velours.jpg',
-    boutiqueImage: '/images/boutique-velours.jpg',
-    cutoutImage: '/images/cutout-velours.png',
+    image: './images/bottle-velours.jpg',
+    boutiqueImage: './images/boutique-velours.jpg',
+    cutoutImage: './images/cutout-velours.png',
     rawPalette: {
       ribbonPrimary: '#521E30',
       ribbonSecondary: '#A86274',
@@ -561,9 +561,9 @@ export const PERFUMES: PerfumeProduct[] = [
       causticRgba: 'rgba(116, 44, 66, 0.30)',
     },
     rawSpecimens: [
-      { label: 'Black Cherry', image: '/images/note-rose.png' },
-      { label: 'Roasted Tonka', image: '/images/note-amber.png' },
-      { label: 'Smoked Benzoin', image: '/images/note-oud.png' },
+      { label: 'Black Cherry', image: './images/note-rose.png' },
+      { label: 'Roasted Tonka', image: './images/note-amber.png' },
+      { label: 'Smoked Benzoin', image: './images/note-oud.png' },
     ],
     imageAlt:
       'VELOURS NOIR Marshmallow in a satin-frosted dark plum-amber bottle with a smoked bronze-gold cap',
@@ -637,7 +637,7 @@ export const DISCOVERY_COFFRET = {
   name: 'La Collection Coffret',
   subtitle: 'All Six 10 mL Travel Sprays',
   price: 2199,
-  image: '/images/discovery-coffret.jpg',
+  image: './images/discovery-coffret.jpg',
   imageAlt:
     'Open matte off-white linen presentation box holding JAG & HARRY\'S travel perfume sprays',
   description:
