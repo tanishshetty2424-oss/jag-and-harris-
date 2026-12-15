@@ -309,9 +309,11 @@ export function GlobalBottleCanvas({
       const isRevealed = revealedRef.current || prefersReducedMotion;
 
       // Continuous aspect-aware responsive framing:
-      //   Desktop (>= 1024px): exact original studio framing on hero-stone-stage.jpg
+      //   Desktop (>= 1024px): keeps exact studio framing at <= 16:9, and compensates for CSS
+      //   object-cover vertical cropping on wider laptop/ultrawide windows so the bottle stays
+      //   physically grounded right on hero-stone-stage.jpg's travertine rock contact shadow.
       //   Mobile & Tablet (< 1024px): exact inverse perspective projection locking the 3D bottle's
-      //   frosted glass foot & real contact shadow flush onto the 66.5% sunlit travertine rock plateau
+      //   frosted glass foot & real contact shadow flush onto the 66.5% sunlit travertine rock plateau.
       const portraitFactor = Math.max(0, Math.min(1, (1.12 - aspect) / 0.66));
       const responsiveCamDist = isMobile
         ? choreo.cameraDist + portraitFactor * 13.4
@@ -323,7 +325,15 @@ export function GlobalBottleCanvas({
         orbitRef.current.presetLookY -
         (mobileTargetCenterScreenY - 0.5) * 2 * responsiveCamDist * tanHalfFov +
         scrollDeltaY;
-      const responsivePosY = isMobile ? mobileAnchoredPosY : choreo.posY;
+      const heroImgAspect = 1344 / 756; // Natural 16:9 ratio of hero-stone-stage.jpg
+      const baseDesktopRockY = 0.772;
+      const desktopRockDrift =
+        aspect > heroImgAspect
+          ? (baseDesktopRockY - 0.5) * (Math.min(aspect, 2.28) / heroImgAspect - 1)
+          : 0;
+      const desktopAnchoredPosY =
+        choreo.posY - desktopRockDrift * 2 * responsiveCamDist * tanHalfFov;
+      const responsivePosY = isMobile ? mobileAnchoredPosY : desktopAnchoredPosY;
 
       const desiredPosX = isModal ? (isMobile ? 0 : -2.25) : choreo.posX;
       const desiredPosY = isModal
